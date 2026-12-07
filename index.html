@@ -289,7 +289,7 @@ function renderRecetas(){
   const esFavorito=favoritos.includes(r.id);
 
   return `
-  <article class="recipe" onclick="abrirReceta('${r.id}')">
+  <article class="recipe" onclick="alert('Receta: ${r.name}'); abrirReceta('${r.id}')">
    <h3>${emojis[r.food]} ${r.name}</h3>
    <p>${r.food.charAt(0).toUpperCase()+r.food.slice(1)}</p>
    <p class="muted">Seleccionar para consultar la receta completa</p>
