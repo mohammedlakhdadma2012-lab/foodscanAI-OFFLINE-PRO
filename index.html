@@ -19,39 +19,99 @@
  --border:#e0e7e3;
 }
 *{box-sizing:border-box}
-body{margin:0;background:var(--background);color:var(--text);font-family:Arial,Helvetica,sans-serif}
-header{background:var(--primary);color:white;padding:25px 16px;text-align:center}
-header h1{margin:0;font-size:25px;letter-spacing:.5px}
+body{
+ margin:0;
+ background:var(--background);
+ color:var(--text);
+ font-family:Arial,Helvetica,sans-serif;
+}
+header{
+ background:var(--primary);
+ color:white;
+ padding:25px 16px;
+ text-align:center;
+}
+header h1{margin:0;font-size:25px}
 header p{margin:8px 0 0;color:#d5e5dd;font-size:14px}
 main{max-width:900px;margin:25px auto;padding:0 15px}
-section{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:20px;margin-bottom:18px;box-shadow:0 3px 12px #172b2210}
+section{
+ background:var(--surface);
+ border:1px solid var(--border);
+ border-radius:12px;
+ padding:20px;
+ margin-bottom:18px;
+ box-shadow:0 3px 12px #172b2210;
+}
 h2{color:var(--primary);font-size:19px;margin:0 0 16px}
-.camera{background:#17251f;border-radius:9px;overflow:hidden;min-height:230px;display:flex;justify-content:center;align-items:center}
+.camera{
+ background:#17251f;
+ border-radius:9px;
+ overflow:hidden;
+ min-height:230px;
+ display:flex;
+ justify-content:center;
+ align-items:center;
+}
 video{width:100%;max-height:400px;object-fit:cover}
-button,input{font-family:inherit;font-size:14px;border-radius:7px}
-button{background:var(--primary);color:white;border:1px solid var(--primary);padding:11px 15px;cursor:pointer;margin:4px}
+button,input{
+ font-family:inherit;
+ font-size:14px;
+ border-radius:7px;
+}
+button{
+ background:var(--primary);
+ color:white;
+ border:1px solid var(--primary);
+ padding:11px 15px;
+ cursor:pointer;
+ margin:4px;
+}
 button:hover{background:var(--secondary)}
 button:disabled{opacity:.5;cursor:not-allowed}
 .secondary{background:white;color:var(--primary);border-color:var(--border)}
 .secondary:hover{background:#edf3ef}
 .danger{background:#8d3838;border-color:#8d3838}
 .controls,.filters{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
-#status,#result{background:#f0f5f2;border:1px solid var(--border);border-radius:8px;padding:12px;margin-top:12px;line-height:1.5}
-input{width:100%;padding:12px;border:1px solid var(--border);margin:0 0 12px;background:white}
-.recipe{background:white;border:1px solid var(--border);border-radius:10px;padding:16px;margin:12px 0;cursor:pointer;transition:transform .15s}
+#status,#result{
+ background:#f0f5f2;
+ border:1px solid var(--border);
+ border-radius:8px;
+ padding:12px;
+ margin-top:12px;
+ line-height:1.5;
+}
+input{
+ width:100%;
+ padding:12px;
+ border:1px solid var(--border);
+ margin:0 0 12px;
+ background:white;
+}
+.recipe{
+ background:white;
+ border:1px solid var(--border);
+ border-radius:10px;
+ padding:16px;
+ margin:12px 0;
+ cursor:pointer;
+ transition:transform .15s;
+}
 .recipe:hover{transform:translateY(-2px);border-color:#aabeb2}
 .recipe h3{color:var(--primary);margin:0 0 9px;font-size:17px}
 .recipe p{line-height:1.5;margin:8px 0;font-size:14px}
-.recipe b{color:var(--primary)}
-.nutrition{display:flex;flex-wrap:wrap;gap:7px;margin:13px 0}
-.nutrition span{background:#f0f5f2;border:1px solid var(--border);padding:8px 10px;border-radius:6px;font-size:12px}
 .muted{color:var(--muted);font-size:13px}
-.history-item{display:flex;align-items:center;gap:10px;padding:12px 4px;border-bottom:1px solid var(--border);font-size:14px}
+.history-item{
+ display:flex;
+ align-items:center;
+ gap:10px;
+ padding:12px 4px;
+ border-bottom:1px solid var(--border);
+ font-size:14px;
+}
 .emoji{font-size:23px}
 #recipeCount{color:var(--muted);font-size:13px}
 footer{text-align:center;padding:22px;color:var(--muted);font-size:12px}
 
-/* Ficha de cada receta */
 .recipe-detail{
  position:fixed;
  inset:0;
@@ -81,8 +141,28 @@ footer{text-align:center;padding:22px;color:var(--muted);font-size:12px}
 .detail-content h2{margin-top:15px}
 .detail-content h3{color:var(--primary);font-size:16px;margin-top:22px}
 .detail-content p{line-height:1.6;font-size:14px}
-.detail-step{padding:13px;background:#f2f6f3;border-radius:8px;margin:8px 0;line-height:1.6;font-size:14px}
-.detail-label{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.6px}
+.detail-step{
+ padding:13px;
+ background:#f2f6f3;
+ border-radius:8px;
+ margin:8px 0;
+ line-height:1.6;
+ font-size:14px;
+}
+.detail-label{
+ font-size:12px;
+ color:var(--muted);
+ text-transform:uppercase;
+ letter-spacing:.6px;
+}
+.nutrition{display:flex;flex-wrap:wrap;gap:7px;margin:13px 0}
+.nutrition span{
+ background:#f0f5f2;
+ border:1px solid var(--border);
+ padding:8px 10px;
+ border-radius:6px;
+ font-size:12px;
+}
 @media(max-width:500px){
  header h1{font-size:21px}
  section{padding:15px}
@@ -103,21 +183,26 @@ footer{text-align:center;padding:22px;color:var(--muted);font-size:12px}
 
 <section>
  <h2>01 · Reconocimiento de alimentos</h2>
+
  <div class="camera">
   <video id="video" autoplay playsinline muted></video>
  </div>
+
  <div class="controls">
   <button id="startCamera">Activar cámara</button>
   <button id="stopCamera" class="secondary">Apagar cámara</button>
   <button id="analyze" disabled>Analizar alimento</button>
  </div>
+
  <div id="status">Inicializando el sistema...</div>
  <div id="result">Active la cámara y coloque un alimento delante.</div>
 </section>
 
 <section>
  <h2>02 · Catálogo de recetas</h2>
+
  <input id="search" placeholder="Buscar recetas o ingredientes...">
+
  <div class="filters">
   <button class="secondary" data-filter="todos">Todas</button>
   <button class="secondary" data-filter="manzana">🍎 Manzana</button>
@@ -126,6 +211,7 @@ footer{text-align:center;padding:22px;color:var(--muted);font-size:12px}
   <button class="secondary" data-filter="naranja">🍊 Naranja</button>
   <button class="secondary" data-filter="favoritos">Favoritos</button>
  </div>
+
  <p id="recipeCount"></p>
  <div id="recipes"></div>
 </section>
@@ -143,11 +229,13 @@ footer{text-align:center;padding:22px;color:var(--muted);font-size:12px}
 
 </main>
 
-<!-- Ventana de detalles de la receta -->
 <div id="recipeDetail" class="recipe-detail">
  <div class="detail-content">
-  <button class="secondary" onclick="cerrarReceta()">← Volver al catálogo</button>
+
+  <button class="secondary" id="backToCatalog">← Volver al catálogo</button>
+
   <div class="detail-image" id="detailImage">🍽️</div>
+
   <div class="detail-label" id="detailFood"></div>
   <h2 id="detailName"></h2>
 
@@ -160,9 +248,7 @@ footer{text-align:center;padding:22px;color:var(--muted);font-size:12px}
   <h3>Información nutricional aproximada</h3>
   <div id="detailNutrition" class="nutrition"></div>
 
-  <button id="detailFavorite" onclick="alternarFavoritoDetalle()">
-   Añadir a favoritos
-  </button>
+  <button id="detailFavorite">☆ Añadir a favoritos</button>
  </div>
 </div>
 
@@ -174,6 +260,10 @@ footer{text-align:center;padding:22px;color:var(--muted);font-size:12px}
 <script src="./libs/tmImage.min.js"></script>
 
 <script>
+"use strict";
+
+/* EMOJIS */
+
 const emojis={
  manzana:"🍎",
  tomate:"🍅",
@@ -181,8 +271,7 @@ const emojis={
  naranja:"🍊"
 };
 
-/* 40 recetas: 10 por cada alimento.
-   Los valores nutricionales son aproximados por ración. */
+/* BASE DE DATOS: 40 RECETAS */
 
 const datos={
 manzana:[
@@ -235,16 +324,30 @@ naranja:[
 ]
 };
 
+/* ESTADO */
+
 let model=null;
 let stream=null;
 let filtro="todos";
 let analizando=false;
 let recetaSeleccionada=null;
 
-let favoritos=JSON.parse(localStorage.getItem("fav")||"[]");
-let historial=JSON.parse(localStorage.getItem("hist")||"[]");
+let favoritos=leerAlmacenamiento("fav",[]);
+let historial=leerAlmacenamiento("hist",[]);
 
 let recetas=[];
+
+function leerAlmacenamiento(clave,valorPorDefecto){
+ try{
+  const valor=localStorage.getItem(clave);
+  return valor?JSON.parse(valor):valorPorDefecto;
+ }catch(error){
+  console.warn("No se pudo leer el almacenamiento:",clave,error);
+  return valorPorDefecto;
+ }
+}
+
+/* CONVERTIR LOS DATOS EN RECETAS */
 
 Object.keys(datos).forEach(food=>{
  datos[food].forEach((r,i)=>{
@@ -263,15 +366,36 @@ Object.keys(datos).forEach(food=>{
  });
 });
 
+/* FAVORITOS */
+
 function guardarFavoritos(){
  localStorage.setItem("fav",JSON.stringify(favoritos));
 }
 
+function cambiarFavorito(id){
+ if(favoritos.includes(id)){
+  favoritos=favoritos.filter(x=>x!==id);
+ }else{
+  favoritos.push(id);
+ }
+
+ guardarFavoritos();
+ renderRecetas();
+ renderFavoritos();
+ actualizarBotonFavorito();
+}
+
+/* CATÁLOGO */
+
 function renderRecetas(){
- const busqueda=document.getElementById("search").value.toLowerCase();
+
+ const busqueda=document.getElementById("search").value
+  .trim().toLowerCase();
 
  const lista=recetas.filter(r=>{
+
   const texto=(r.name+" "+r.ingredients+" "+r.food).toLowerCase();
+
   const coincideTexto=texto.includes(busqueda);
 
   const coincideFiltro=
@@ -285,33 +409,48 @@ function renderRecetas(){
  document.getElementById("recipeCount").textContent=
   lista.length+" recetas disponibles";
 
- document.getElementById("recipes").innerHTML=lista.map(r=>{
+ const contenedor=document.getElementById("recipes");
+
+ if(lista.length===0){
+  contenedor.innerHTML="<p class='muted'>No se han encontrado recetas.</p>";
+  return;
+ }
+
+ contenedor.innerHTML=lista.map(r=>{
+
   const esFavorito=favoritos.includes(r.id);
 
   return `
-  <article class="recipe" onclick="alert('Receta: ${r.name}'); abrirReceta('${r.id}')">
-   <h3>${emojis[r.food]} ${r.name}</h3>
-   <p>${r.food.charAt(0).toUpperCase()+r.food.slice(1)}</p>
-   <p class="muted">Seleccionar para consultar la receta completa</p>
-   <button class="${esFavorito?"secondary":""}"
-    onclick="event.stopPropagation();cambiarFavorito('${r.id}')">
-    ${esFavorito?"★ En favoritos":"☆ Añadir a favoritos"}
-   </button>
-  </article>`;
- }).join("")||"<p class='muted'>No se han encontrado recetas.</p>";
+   <article class="recipe" data-recipe-id="${r.id}">
+    <h3>${emojis[r.food]} ${r.name}</h3>
+    <p>${r.food.charAt(0).toUpperCase()+r.food.slice(1)}</p>
+    <p class="muted">Seleccionar para consultar la receta completa</p>
+    <button class="${esFavorito?"secondary":""}"
+     data-favorite-id="${r.id}">
+     ${esFavorito?"★ En favoritos":"☆ Añadir a favoritos"}
+    </button>
+   </article>
+  `;
+ }).join("");
 }
 
+/* ABRIR RECETA */
+
 function abrirReceta(id){
+
  const r=recetas.find(x=>x.id===id);
+
  if(!r)return;
-alert("Clic correcto: " + r. name);
- 
+
  recetaSeleccionada=r;
 
  document.getElementById("detailImage").textContent=emojis[r.food];
+
  document.getElementById("detailFood").textContent=
   "RECETA DE "+r.food.toUpperCase();
+
  document.getElementById("detailName").textContent=r.name;
+
  document.getElementById("detailIngredients").textContent=r.ingredients;
 
  document.getElementById("detailSteps").innerHTML=`
@@ -321,77 +460,136 @@ alert("Clic correcto: " + r. name);
   <div class="detail-step">
    <b>Presentación</b><br>
    Sirva la preparación en un plato o recipiente adecuado.
-  </div>`;
+  </div>
+ `;
 
  document.getElementById("detailNutrition").innerHTML=`
   <span>🔥 ${r.kcal} kcal</span>
   <span>Proteínas: ${r.protein} g</span>
   <span>Carbohidratos: ${r.carbs} g</span>
   <span>Grasas: ${r.fat} g</span>
-  <span>Fibra: ${r.fiber} g</span>`;
+  <span>Fibra: ${r.fiber} g</span>
+ `;
 
  actualizarBotonFavorito();
 
  document.getElementById("recipeDetail").classList.add("active");
+
  document.body.style.overflow="hidden";
+
+ window.scrollTo(0,0);
 }
 
 function cerrarReceta(){
  document.getElementById("recipeDetail").classList.remove("active");
  document.body.style.overflow="";
+ recetaSeleccionada=null;
 }
 
+/* BOTÓN DE FAVORITOS DE LA FICHA */
+
 function actualizarBotonFavorito(){
- if(!recetaSeleccionada)return;
+
+ const boton=document.getElementById("detailFavorite");
+
+ if(!recetaSeleccionada){
+  boton.textContent="☆ Añadir a favoritos";
+  return;
+ }
 
  const guardada=favoritos.includes(recetaSeleccionada.id);
 
- document.getElementById("detailFavorite").textContent=
-  guardada?"★ Quitar de favoritos":"☆ Añadir a favoritos";
+ boton.textContent=guardada?
+  "★ Quitar de favoritos":
+  "☆ Añadir a favoritos";
 }
 
 function alternarFavoritoDetalle(){
+
  if(!recetaSeleccionada)return;
 
  cambiarFavorito(recetaSeleccionada.id);
- actualizarBotonFavorito();
 }
 
-function cambiarFavorito(id){
- if(favoritos.includes(id)){
-  favoritos=favoritos.filter(x=>x!==id);
- }else{
-  favoritos.push(id);
+/* CLICS DEL CATÁLOGO */
+
+document.getElementById("recipes").addEventListener("click",event=>{
+
+ const boton=event.target.closest("[data-favorite-id]");
+
+ if(boton){
+  event.stopPropagation();
+  cambiarFavorito(boton.dataset.favoriteId);
+  return;
  }
 
- guardarFavoritos();
- renderRecetas();
- renderFavoritos();
-}
+ const tarjeta=event.target.closest("[data-recipe-id]");
+
+ if(tarjeta){
+  abrirReceta(tarjeta.dataset.recipeId);
+ }
+});
+
+/* FAVORITOS */
 
 function renderFavoritos(){
+
  const lista=recetas.filter(r=>favoritos.includes(r.id));
 
- document.getElementById("favorites").innerHTML=lista.length?
- lista.map(r=>`
-  <div class="history-item" onclick="abrirReceta('${r.id}')" style="cursor:pointer">
+ const contenedor=document.getElementById("favorites");
+
+ if(lista.length===0){
+  contenedor.innerHTML="<p class='muted'>No hay recetas guardadas.</p>";
+  return;
+ }
+
+ contenedor.innerHTML=lista.map(r=>`
+  <div class="history-item" data-open-recipe="${r.id}" style="cursor:pointer">
    <span class="emoji">${emojis[r.food]}</span>
    <span>${r.name}</span>
-  </div>`).join("")
- :"<p class='muted'>No hay recetas guardadas.</p>";
+  </div>
+ `).join("");
 }
+
+document.getElementById("favorites").addEventListener("click",event=>{
+ const elemento=event.target.closest("[data-open-recipe]");
+
+ if(elemento){
+  abrirReceta(elemento.dataset.openRecipe);
+ }
+});
+
+/* HISTORIAL */
 
 function renderHistorial(){
- document.getElementById("history").innerHTML=historial.length?
- historial.slice().reverse().map(x=>`
- <div class="history-item">
-  <span class="emoji">${emojis[x.food]||"🥗"}</span>
-  <span><b>${x.food}</b><br><span class="muted">${x.date}</span></span>
- </div>`).join("")
- :"<p class='muted'>No hay análisis registrados.</p>";
+
+ const contenedor=document.getElementById("history");
+
+ if(historial.length===0){
+  contenedor.innerHTML="<p class='muted'>No hay análisis registrados.</p>";
+  return;
+ }
+
+ contenedor.innerHTML=historial.slice().reverse().map(x=>{
+
+  const emoji=emojis[x.food]||"🥗";
+
+  return `
+   <div class="history-item">
+    <span class="emoji">${emoji}</span>
+    <span>
+     <b>${x.food.charAt(0).toUpperCase()+x.food.slice(1)}</b><br>
+     <span class="muted">${x.date}</span>
+    </span>
+   </div>
+  `;
+ }).join("");
 }
 
+/* FILTROS Y BUSCADOR */
+
 document.querySelectorAll("[data-filter]").forEach(b=>{
+
  b.addEventListener("click",()=>{
   filtro=b.dataset.filter;
   renderRecetas();
@@ -400,20 +598,45 @@ document.querySelectorAll("[data-filter]").forEach(b=>{
 
 document.getElementById("search").addEventListener("input",renderRecetas);
 
-document.getElementById("clearHistory").onclick=()=>{
+/* CERRAR FICHA */
+
+document.getElementById("backToCatalog").addEventListener("click",cerrarReceta);
+
+document.getElementById("detailFavorite").addEventListener(
+ "click",alternarFavoritoDetalle
+);
+
+document.addEventListener("keydown",event=>{
+ if(event.key==="Escape"){
+  cerrarReceta();
+ }
+});
+
+/* BORRAR HISTORIAL */
+
+document.getElementById("clearHistory").addEventListener("click",()=>{
+
  if(confirm("¿Desea eliminar todo el historial?")){
+
   historial=[];
+
   localStorage.setItem("hist",JSON.stringify(historial));
+
   renderHistorial();
  }
-};
+});
+
+/* CARGAR MODELO */
 
 async function cargarModelo(){
+
  const status=document.getElementById("status");
+ const boton=document.getElementById("analyze");
 
  try{
+
   if(!window.tmImage){
-   throw new Error("Librerías no disponibles");
+   throw new Error("Librería Teachable Machine no disponible");
   }
 
   model=await tmImage.load(
@@ -422,50 +645,76 @@ async function cargarModelo(){
   );
 
   status.textContent="Modelo de reconocimiento cargado correctamente.";
-  document.getElementById("analyze").disabled=false;
+
+  boton.disabled=false;
 
  }catch(error){
+
   console.error(error);
-  status.textContent="No se pudo cargar el modelo. Compruebe los archivos.";
+
+  status.textContent="No se pudo cargar el modelo. Compruebe los archivos de modelo y librerías.";
+
+  boton.disabled=true;
  }
 }
 
-document.getElementById("startCamera").onclick=async()=>{
+/* ACTIVAR CÁMARA */
+
+document.getElementById("startCamera").addEventListener("click",async()=>{
+
  const status=document.getElementById("status");
 
  try{
+
   if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){
    throw new Error("Cámara no disponible");
   }
 
+  if(stream){
+   stream.getTracks().forEach(track=>track.stop());
+  }
+
   stream=await navigator.mediaDevices.getUserMedia({
-   video:{facingMode:{ideal:"environment"}},
+   video:{
+    facingMode:{ideal:"environment"}
+   },
    audio:false
   });
 
   const video=document.getElementById("video");
+
   video.srcObject=stream;
+
   await video.play();
 
   status.textContent="Cámara activada correctamente.";
 
  }catch(error){
-  console.error(error);
-  status.textContent="No se pudo activar la cámara. Compruebe los permisos.";
- }
-};
 
-document.getElementById("stopCamera").onclick=()=>{
+  console.error(error);
+
+  status.textContent="No se pudo activar la cámara. Compruebe los permisos del navegador.";
+ }
+});
+
+/* APAGAR CÁMARA */
+
+document.getElementById("stopCamera").addEventListener("click",()=>{
+
  if(stream){
   stream.getTracks().forEach(track=>track.stop());
   stream=null;
  }
 
  document.getElementById("video").srcObject=null;
- document.getElementById("status").textContent="Cámara desactivada.";
-};
 
-document.getElementById("analyze").onclick=async()=>{
+ document.getElementById("status").textContent="Cámara desactivada.";
+});
+
+/* ANALIZAR ALIMENTO */
+
+document.getElementById("analyze").addEventListener("click",async()=>{
+
  const video=document.getElementById("video");
  const result=document.getElementById("result");
  const button=document.getElementById("analyze");
@@ -484,10 +733,13 @@ document.getElementById("analyze").onclick=async()=>{
 
  analizando=true;
  button.disabled=true;
+
  result.textContent="Analizando alimento...";
 
  try{
+
   const conocidos=["manzana","tomate","zanahoria","naranja"];
+
   const totales={
    manzana:0,
    tomate:0,
@@ -496,75 +748,11 @@ document.getElementById("analyze").onclick=async()=>{
   };
 
   for(let i=0;i<5;i++){
+
    const predicciones=await model.predict(video);
 
    predicciones.forEach(p=>{
+
     const nombre=p.className.toLowerCase().trim();
 
-    if(conocidos.includes(nombre)){
-     totales[nombre]+=p.probability;
-    }
-   });
-
-   if(i<4){
-    await new Promise(resolve=>setTimeout(resolve,150));
-   }
-  }
-
-  const ganador=conocidos.sort(
-   (a,b)=>totales[b]-totales[a]
-  )[0];
-
-  const media=totales[ganador]/5;
-
-  if(media<0.55){
-   result.textContent="No se ha podido identificar el alimento. Inténtelo de nuevo con mejor iluminación.";
-  }else{
-   filtro=ganador;
-   renderRecetas();
-
-   result.innerHTML=`
-    <h3>${emojis[ganador]} Alimento identificado: ${ganador}</h3>
-    <p>Se han encontrado 10 recetas relacionadas.</p>
-   `;
-
-   historial.push({
-    food:ganador,
-    date:new Date().toLocaleString("es-ES")
-   });
-
-   historial=historial.slice(-50);
-   localStorage.setItem("hist",JSON.stringify(historial));
-   renderHistorial();
-
-   document.getElementById("recipes").scrollIntoView({
-    behavior:"smooth"
-   });
-  }
-
- }catch(error){
-  console.error(error);
-  result.textContent="Se ha producido un error durante el análisis.";
- }finally{
-  analizando=false;
-  button.disabled=false;
- }
-};
-
-renderRecetas();
-renderFavoritos();
-renderHistorial();
-cargarModelo();
-
-if("serviceWorker" in navigator){
- window.addEventListener("load",()=>{
-  navigator.serviceWorker.register("./sw.js").catch(error=>{
-   console.error("Error del servicio sin conexión:",error);
-  });
- });
-}
-</script>
-
-</body>
- </html>
- 
+    if(conocidos.inc
