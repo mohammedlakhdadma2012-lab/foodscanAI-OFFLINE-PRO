@@ -331,7 +331,18 @@ analyzeButton.addEventListener("click",async()=>{
   analyzeButton.disabled=true;result.style.display="block";result.textContent="Analizando...";
   const predicciones=await model.predict(video);
   predicciones.sort((a,b)=>b.probability-a.probability);
-  const mejor=predicciones[0];
+  const mejor = prediction[0];
+
+const confianza = mejor.probability;
+
+const confianzaMinima = 0.80;
+
+if (confianza < confianzaMinima) {
+  result.style.display = "block";
+  result.textContent = "❓ No reconozco el alimento con suficiente seguridad.";
+  return;
+}
+
   const nombre=String(mejor.className||"").toLowerCase().trim();
   const alimento=Object.keys(emojis).find(x=>nombre.includes(x));
   const porcentaje=Math.round(mejor.probability*100);
