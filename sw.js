@@ -9,7 +9,7 @@ const FILES = [
   "./libs/tmImage.min.js",
   "./modelo/model.json",
   "./modelo/metadata.json",
-  "./modelo/pesos.bin"
+  "./modelo/weights.bin"
 ];
 
 self.addEventListener("install", event => {
