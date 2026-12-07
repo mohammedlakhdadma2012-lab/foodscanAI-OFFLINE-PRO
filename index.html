@@ -40,7 +40,6 @@ body{
  background:var(--background);
  color:var(--text);
  font-family:Arial,sans-serif;
- transition:background .2s,color .2s;
 }
 header{
  background:var(--primary);
@@ -258,7 +257,9 @@ footer{text-align:center;color:var(--muted);padding:20px;font-size:12px}
 <section>
  <h2>🥗 Todas las recetas</h2>
  <p class="muted">40 recetas sencillas: 10 de cada alimento. Pulsa una receta para ver sus ingredientes, preparación e información nutricional.</p>
- <div id="recipesContainer"></div>
+ <div id="recipesContainer">
+  <p class="empty">Cargando recetas...</p>
+ </div>
 </section>
 
 <section>
@@ -308,6 +309,8 @@ footer{text-align:center;color:var(--muted);padding:20px;font-size:12px}
 </div>
 
 <script>
+"use strict";
+
 const datos={
 manzana:[
 ["Ensalada de manzana","Manzana, lechuga y yogur natural","Lavar y cortar la manzana. Mezclar con la lechuga y el yogur.",150,4,28,3,4],
@@ -391,13 +394,19 @@ const themeToggle=document.getElementById("themeToggle");
 
 function aplicarTema(tema){
  document.documentElement.dataset.theme=tema;
- localStorage.setItem("foodscan-theme",tema);
+ try{
+  localStorage.setItem("foodscan-theme",tema);
+ }catch(e){}
  themeToggle.textContent=tema==="dark"?"☀️ Modo claro":"🌙 Modo oscuro";
  document.querySelector('meta[name="theme-color"]')
   .setAttribute("content",tema==="dark"?"#102820":"#173d32");
 }
 
-aplicarTema(localStorage.getItem("foodscan-theme")||"light");
+let temaGuardado="light";
+try{
+ temaGuardado=localStorage.getItem("foodscan-theme")||"light";
+}catch(e){}
+aplicarTema(temaGuardado);
 
 themeToggle.addEventListener("click",()=>{
  aplicarTema(document.documentElement.dataset.theme==="dark"?"light":"dark");
@@ -449,6 +458,8 @@ function mostrarRecetas(){
  });
 }
 
+/* ABRIR RECETA */
+
 function abrirReceta(receta){
  recetaSeleccionada=receta;
 
@@ -495,7 +506,9 @@ function leerLista(){
 let listaCompra=leerLista();
 
 function guardarLista(){
- localStorage.setItem("foodscan-shopping",JSON.stringify(listaCompra));
+ try{
+  localStorage.setItem("foodscan-shopping",JSON.stringify(listaCompra));
+ }catch(e){}
 }
 
 function renderLista(){
@@ -514,7 +527,7 @@ function renderLista(){
 
    const checkbox=document.createElement("input");
    checkbox.type="checkbox";
-   checkbox.checked=item.checked;
+   checkbox.checked=!!item.checked;
 
    checkbox.addEventListener("change",()=>{
     listaCompra[index].checked=checkbox.checked;
@@ -578,15 +591,11 @@ document.getElementById("shoppingInput").addEventListener("keydown",e=>{
  }
 });
 
-/* VACIAR LISTA */
-
 document.getElementById("clearShoppingList").addEventListener("click",()=>{
  listaCompra=[];
  guardarLista();
  renderLista();
 });
-
-/* AÑADIR INGREDIENTES DE RECETA */
 
 document.getElementById("addRecipeIngredients").addEventListener("click",()=>{
  if(!recetaSeleccionada)return;
@@ -651,7 +660,3 @@ async function activarCamara(){
   video.style.display="block";
   document.getElementById("cameraPlaceholder").style.display="none";
 
-  await video.play();
-
-  document.getElementById("startCamera").disabled=true;
-  document.getElem
