@@ -8,6 +8,9 @@
 <title>FoodScanAI OFFLINE PRO</title>
 <link rel="manifest" href="./manifest.json">
 
+<script src="./libs/tf.min.js"></script>
+<script src="./libs/tmImage.min.js"></script>
+
 <style>
 :root{
  --primary:#173d32;
@@ -17,265 +20,294 @@
  --text:#26332e;
  --muted:#75817b;
  --border:#e0e7e3;
+ --success:#dff5e8;
+ --danger:#ffe5e5;
+}
+html[data-theme="dark"]{
+ --primary:#102820;
+ --secondary:#34775e;
+ --background:#111a16;
+ --surface:#1d2b24;
+ --text:#edf5ef;
+ --muted:#a5b5aa;
+ --border:#34483d;
+ --success:#244b36;
+ --danger:#542d2d;
 }
 *{box-sizing:border-box}
 body{
  margin:0;
  background:var(--background);
  color:var(--text);
- font-family:Arial,Helvetica,sans-serif;
+ font-family:Arial,sans-serif;
+ transition:background .2s,color .2s;
 }
 header{
  background:var(--primary);
  color:white;
- padding:25px 16px;
+ padding:22px 15px;
  text-align:center;
 }
 header h1{margin:0;font-size:25px}
-header p{margin:8px 0 0;color:#d5e5dd;font-size:14px}
-main{max-width:900px;margin:25px auto;padding:0 15px}
+header p{margin:7px 0 15px;color:#d5e5dc}
+.theme-button{
+ background:var(--secondary);
+ color:white;
+ border:1px solid #ffffff55;
+ padding:10px 16px;
+ border-radius:20px;
+ cursor:pointer;
+}
+main{width:100%;max-width:900px;margin:auto;padding:15px}
 section{
  background:var(--surface);
  border:1px solid var(--border);
- border-radius:12px;
- padding:20px;
- margin-bottom:18px;
- box-shadow:0 3px 12px #172b2210;
+ border-radius:15px;
+ padding:17px;
+ margin-bottom:17px;
 }
-h2{color:var(--primary);font-size:19px;margin:0 0 16px}
-.camera{
- background:#17251f;
- border-radius:9px;
- overflow:hidden;
- min-height:230px;
- display:flex;
- justify-content:center;
- align-items:center;
-}
-video{width:100%;max-height:400px;object-fit:cover}
-button,input{
- font-family:inherit;
- font-size:14px;
- border-radius:7px;
-}
+h2{font-size:19px;margin:0 0 14px;color:var(--primary)}
+html[data-theme="dark"] h2{color:#a9d8bd}
+p{line-height:1.5}
+.muted{color:var(--muted);font-size:13px}
 button{
- background:var(--primary);
- color:white;
- border:1px solid var(--primary);
- padding:11px 15px;
+ font-size:14px;
+ font-weight:bold;
  cursor:pointer;
- margin:4px;
+ border:0;
+ border-radius:9px;
+ padding:11px 15px;
 }
-button:hover{background:var(--secondary)}
+.primary{background:var(--primary);color:white}
+.secondary{background:var(--secondary);color:white}
+.danger{background:#b83d3d;color:white}
 button:disabled{opacity:.5;cursor:not-allowed}
-.secondary{background:white;color:var(--primary);border-color:var(--border)}
-.danger{background:#8d3838;border-color:#8d3838}
-.controls,.filters{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
-#status,#result{
- background:#f0f5f2;
- border:1px solid var(--border);
- border-radius:8px;
- padding:12px;
- margin-top:12px;
- line-height:1.5;
-}
-input{
+.camera-box{
  width:100%;
- padding:12px;
- border:1px solid var(--border);
- margin:0 0 12px;
- background:white;
+ max-width:480px;
+ margin:auto;
+ background:#080d0a;
+ border-radius:13px;
+ overflow:hidden;
+ aspect-ratio:4/3;
+ display:flex;
+ align-items:center;
+ justify-content:center;
 }
-.recipe{
- background:white;
+video{width:100%;height:100%;object-fit:cover}
+.camera-placeholder{color:white;text-align:center;padding:20px}
+.camera-controls{
+ display:flex;
+ flex-wrap:wrap;
+ justify-content:center;
+ gap:9px;
+ margin-top:13px;
+}
+.status{
+ background:var(--background);
  border:1px solid var(--border);
  border-radius:10px;
- padding:16px;
- margin:12px 0;
- cursor:pointer;
-}
-.recipe:hover{border-color:#aabeb2}
-.recipe h3{color:var(--primary);margin:0 0 9px;font-size:17px}
-.recipe p{line-height:1.5;margin:8px 0;font-size:14px}
-.muted{color:var(--muted);font-size:13px}
-.history-item{
- display:flex;
- align-items:center;
- gap:10px;
- padding:12px 4px;
- border-bottom:1px solid var(--border);
+ padding:12px;
+ margin-top:13px;
  font-size:14px;
+ text-align:center;
 }
-.emoji{font-size:23px}
-#recipeCount{color:var(--muted);font-size:13px}
-footer{text-align:center;padding:22px;color:var(--muted);font-size:12px}
-.recipe-detail{
- position:fixed;
- inset:0;
- background:var(--background);
- z-index:1000;
- overflow-y:auto;
+.result{
+ margin-top:13px;
  padding:15px;
- display:none;
+ background:var(--success);
+ border-radius:10px;
+ text-align:center;
+ font-weight:bold;
 }
-.recipe-detail.active{display:block}
-.detail-content{
- max-width:650px;
- margin:15px auto;
- background:white;
+.recipe-grid{
+ display:grid;
+ grid-template-columns:repeat(auto-fit,minmax(210px,1fr));
+ gap:12px;
+}
+.recipe-card{
+ background:var(--background);
  border:1px solid var(--border);
  border-radius:12px;
- padding:22px;
+ padding:14px;
+ cursor:pointer;
+ transition:transform .15s;
 }
-.detail-image{
- background:#edf3ef;
- border-radius:12px;
- text-align:center;
- padding:35px;
- font-size:85px;
+.recipe-card:active{transform:scale(.98)}
+.recipe-card h3{margin:0 0 8px;font-size:16px}
+.recipe-card p{margin:7px 0;font-size:13px;color:var(--muted)}
+.recipe-card .nutrition-preview{
+ padding-top:7px;
+ border-top:1px solid var(--border);
+ line-height:1.8;
+}
+.food-title{
+ margin:22px 0 12px;
+ padding-bottom:8px;
+ border-bottom:2px solid var(--border);
+}
+.food-title:first-child{margin-top:0}
+.nutrition{
+ display:grid;
+ grid-template-columns:repeat(2,1fr);
+ gap:8px;
  margin:15px 0;
 }
-.detail-content h2{margin-top:15px}
-.detail-content h3{color:var(--primary);font-size:16px;margin-top:22px}
-.detail-content p{line-height:1.6;font-size:14px}
-.detail-step{
- padding:13px;
- background:#f2f6f3;
- border-radius:8px;
- margin:8px 0;
- line-height:1.6;
- font-size:14px;
-}
-.detail-label{
- font-size:12px;
- color:var(--muted);
- text-transform:uppercase;
- letter-spacing:.6px;
-}
-.nutrition{display:flex;flex-wrap:wrap;gap:7px;margin:13px 0}
-.nutrition span{
- background:#f0f5f2;
+.nutrition div{
+ background:var(--background);
  border:1px solid var(--border);
- padding:8px 10px;
- border-radius:6px;
- font-size:12px;
+ padding:10px;
+ border-radius:9px;
+ font-size:13px;
 }
-.recipe-full{display:none}
-.recipe-full.visible{display:block}
-#toggleRecipe{width:100%;margin:15px 0}
-@media(max-width:500px){
- header h1{font-size:21px}
- section{padding:15px}
- button{padding:10px 12px}
- .detail-content{padding:16px}
+.modal{
+ display:none;
+ position:fixed;
+ inset:0;
+ background:#000b;
+ z-index:20;
+ padding:15px;
+ overflow-y:auto;
+}
+.modal-content{
+ background:var(--surface);
+ color:var(--text);
+ width:100%;
+ max-width:600px;
+ margin:30px auto;
+ padding:20px;
+ border-radius:15px;
+}
+.modal-content h2{margin-top:0}
+.modal-content h3{margin-bottom:7px}
+.modal-actions{display:flex;flex-wrap:wrap;gap:9px;margin-top:18px}
+.shopping-input{display:flex;gap:8px}
+.shopping-input input{min-width:0;flex:1}
+input{
+ background:var(--background);
+ color:var(--text);
+ border:1px solid var(--border);
+ border-radius:9px;
+ padding:12px;
+ font-size:15px;
+}
+.shopping-list{list-style:none;padding:0;margin:15px 0 0}
+.shopping-item{
+ display:flex;
+ align-items:center;
+ gap:9px;
+ padding:11px 5px;
+ border-bottom:1px solid var(--border);
+}
+.shopping-item input{width:19px;height:19px;flex-shrink:0}
+.shopping-item span{flex:1;overflow-wrap:anywhere}
+.shopping-item.bought span{
+ text-decoration:line-through;
+ color:var(--muted);
+}
+.delete-item{background:var(--danger);color:var(--text);padding:7px 10px}
+.shopping-actions{
+ display:flex;
+ justify-content:space-between;
+ flex-wrap:wrap;
+ gap:8px;
+ margin-top:15px;
+}
+.empty{color:var(--muted);text-align:center;padding:15px}
+footer{text-align:center;color:var(--muted);padding:20px;font-size:12px}
+@media(max-width:450px){
+ main{padding:10px}
+ section{padding:13px}
+ .shopping-input{flex-wrap:wrap}
+ .shopping-input input{width:100%;flex-basis:100%}
 }
 </style>
 </head>
 
 <body>
-
 <header>
- <h1>FoodScanAI OFFLINE PRO</h1>
- <p>Sistema inteligente de reconocimiento de alimentos y recetas</p>
+ <h1>🍎 FoodScanAI</h1>
+ <p>Reconoce alimentos y descubre recetas</p>
+ <button class="theme-button" id="themeToggle">🌙 Modo oscuro</button>
 </header>
 
 <main>
 
 <section>
- <h2>01 · Reconocimiento de alimentos</h2>
+ <h2>📷 Reconocimiento de alimentos</h2>
+ <p class="muted">Coloca un alimento delante de la cámara y pulsa analizar.</p>
 
- <div class="camera">
-  <video id="video" autoplay playsinline muted></video>
+ <div class="camera-box">
+  <video id="video" autoplay playsinline muted style="display:none"></video>
+  <div class="camera-placeholder" id="cameraPlaceholder">
+   <div style="font-size:45px">📷</div>
+   <p>La cámara aparecerá aquí</p>
+  </div>
  </div>
 
- <div class="controls">
-  <button id="startCamera">Activar cámara</button>
-  <button id="stopCamera" class="secondary">Apagar cámara</button>
-  <button id="analyze" disabled>Analizar alimento</button>
+ <div class="camera-controls">
+  <button class="primary" id="startCamera">Activar cámara</button>
+  <button class="danger" id="stopCamera" disabled>Detener cámara</button>
+  <button class="secondary" id="analyzeButton" disabled>Analizar alimento</button>
  </div>
 
- <div id="status">Inicializando el sistema...</div>
- <div id="result">Active la cámara y coloque un alimento delante.</div>
+ <div class="status" id="modelStatus">Cargando modelo de reconocimiento...</div>
+ <div id="result" class="result" style="display:none"></div>
 </section>
 
 <section>
- <h2>02 · Catálogo de recetas</h2>
+ <h2>🥗 Todas las recetas</h2>
+ <p class="muted">40 recetas sencillas: 10 de cada alimento. Pulsa una receta para ver sus ingredientes, preparación e información nutricional.</p>
+ <div id="recipesContainer"></div>
+</section>
 
- <input id="search" placeholder="Buscar recetas o ingredientes...">
+<section>
+ <h2>🛒 Lista de la compra</h2>
+ <p class="muted">Añade productos o incorpora directamente los ingredientes de una receta.</p>
 
- <div class="filters">
-  <button class="secondary" data-filter="todos">Todas</button>
-  <button class="secondary" data-filter="manzana">🍎 Manzana</button>
-  <button class="secondary" data-filter="tomate">🍅 Tomate</button>
-  <button class="secondary" data-filter="zanahoria">🥕 Zanahoria</button>
-  <button class="secondary" data-filter="naranja">🍊 Naranja</button>
-  <button class="secondary" data-filter="favoritos">Favoritos</button>
+ <div class="shopping-input">
+  <input id="shoppingInput" type="text" placeholder="Escribe un ingrediente...">
+  <button class="primary" id="addShoppingItem">Añadir</button>
  </div>
 
- <p id="recipeCount"></p>
- <div id="recipes"></div>
-</section>
+ <ul class="shopping-list" id="shoppingList"></ul>
 
-<section>
- <h2>03 · Historial de análisis</h2>
- <div id="history"></div>
- <button id="clearHistory" class="danger">Eliminar historial</button>
-</section>
-
-<section>
- <h2>04 · Recetas favoritas</h2>
- <div id="favorites"></div>
+ <div class="shopping-actions">
+  <button class="danger" id="clearShoppingList">Vaciar lista</button>
+  <span class="muted" id="shoppingCount"></span>
+ </div>
 </section>
 
 </main>
 
-<div id="recipeDetail" class="recipe-detail">
- <div class="detail-content">
+<footer>
+ FoodScanAI OFFLINE PRO · Aplicación de recetas y alimentación
+</footer>
 
-  <button class="secondary" id="backToCatalog">← Volver al catálogo</button>
-
-  <div class="detail-image" id="detailImage">🍽️</div>
-  <div class="detail-label" id="detailFood"></div>
-  <h2 id="detailName"></h2>
-
-  <h3>Información nutricional aproximada</h3>
-  <div id="detailNutrition" class="nutrition"></div>
-
-  <button id="toggleRecipe">Ver receta completa</button>
-
-  <div id="recipeFull" class="recipe-full">
-   <h3>Ingredientes</h3>
-   <p id="detailIngredients"></p>
-
-   <h3>Preparación</h3>
-   <div id="detailSteps"></div>
+<div class="modal" id="recipeModal">
+ <div class="modal-content">
+  <div style="display:flex;justify-content:space-between;gap:10px">
+   <h2 id="modalTitle">Receta</h2>
+   <button class="delete-item" id="closeModal">✕</button>
   </div>
 
-  <button id="detailFavorite">☆ Añadir a favoritos</button>
+  <h3>🥕 Ingredientes</h3>
+  <p id="modalIngredients"></p>
+
+  <h3>👨‍🍳 Preparación</h3>
+  <p id="modalPreparation"></p>
+
+  <h3>📊 Información nutricional aproximada</h3>
+  <div class="nutrition" id="modalNutrition"></div>
+
+  <div class="modal-actions">
+   <button class="primary" id="addRecipeIngredients">🛒 Añadir ingredientes a la compra</button>
+   <button class="secondary" id="closeModalBottom">Cerrar</button>
+  </div>
  </div>
 </div>
 
-<footer>
- FoodScanAI OFFLINE PRO · Información nutricional aproximada por ración
-</footer>
-
-<script src="./libs/tf.min.js"></script>
-<script src="./libs/tmImage.min.js"></script>
-
 <script>
-"use strict";
-
-/* EMOJIS */
-
-const emojis={
- manzana:"🍎",
- tomate:"🍅",
- zanahoria:"🥕",
- naranja:"🍊"
-};
-
-/* BASE DE DATOS: 40 RECETAS */
-
 const datos={
 manzana:[
 ["Ensalada de manzana","Manzana, lechuga y yogur natural","Lavar y cortar la manzana. Mezclar con la lechuga y el yogur.",150,4,28,3,4],
@@ -327,298 +359,263 @@ naranja:[
 ]
 };
 
-/* ESTADO */
+const emojis={
+ manzana:"🍎",
+ tomate:"🍅",
+ zanahoria:"🥕",
+ naranja:"🍊"
+};
 
-let model=null;
-let stream=null;
-let filtro="todos";
-let analizando=false;
+let recetas=[];
 let recetaSeleccionada=null;
 
-function leerAlmacenamiento(clave,defecto){
- try{
-  const valor=localStorage.getItem(clave);
-  return valor?JSON.parse(valor):defecto;
- }catch(e){
-  return defecto;
- }
-}
-
-let favoritos=leerAlmacenamiento("fav",[]);
-let historial=leerAlmacenamiento("hist",[]);
-let recetas=[];
-
-/* CONVERTIR DATOS EN RECETAS */
-
-Object.keys(datos).forEach(food=>{
- datos[food].forEach((r,i)=>{
+Object.keys(datos).forEach(alimento=>{
+ datos[alimento].forEach(r=>{
   recetas.push({
-   id:food+"-"+i,
-   food:food,
-   name:r[0],
-   ingredients:r[1],
-   steps:r[2],
-   kcal:r[3],
-   protein:r[4],
-   carbs:r[5],
-   fat:r[6],
-   fiber:r[7]
+   alimento,
+   nombre:r[0],
+   ingredientes:r[1],
+   preparacion:r[2],
+   calorias:r[3],
+   proteinas:r[4],
+   carbohidratos:r[5],
+   grasas:r[6],
+   fibra:r[7]
   });
  });
 });
 
-/* FAVORITOS */
+/* TEMA */
 
-function guardarFavoritos(){
- localStorage.setItem("fav",JSON.stringify(favoritos));
+const themeToggle=document.getElementById("themeToggle");
+
+function aplicarTema(tema){
+ document.documentElement.dataset.theme=tema;
+ localStorage.setItem("foodscan-theme",tema);
+ themeToggle.textContent=tema==="dark"?"☀️ Modo claro":"🌙 Modo oscuro";
+ document.querySelector('meta[name="theme-color"]')
+  .setAttribute("content",tema==="dark"?"#102820":"#173d32");
 }
 
-function cambiarFavorito(id){
- if(favoritos.includes(id)){
-  favoritos=favoritos.filter(x=>x!==id);
- }else{
-  favoritos.push(id);
- }
+aplicarTema(localStorage.getItem("foodscan-theme")||"light");
 
- guardarFavoritos();
- renderRecetas();
- renderFavoritos();
- actualizarBotonFavorito();
-}
+themeToggle.addEventListener("click",()=>{
+ aplicarTema(document.documentElement.dataset.theme==="dark"?"light":"dark");
+});
 
-/* CATÁLOGO */
+/* RECETAS */
 
-function renderRecetas(){
- const busqueda=document.getElementById("search").value.trim().toLowerCase();
+function mostrarRecetas(){
+ const contenedor=document.getElementById("recipesContainer");
+ contenedor.innerHTML="";
 
- const lista=recetas.filter(r=>{
-  const texto=(r.name+" "+r.ingredients+" "+r.food).toLowerCase();
-  const coincideTexto=texto.includes(busqueda);
-  const coincideFiltro=
-   filtro==="todos"||
-   filtro===r.food||
-   (filtro==="favoritos"&&favoritos.includes(r.id));
+ Object.keys(datos).forEach(alimento=>{
+  const titulo=document.createElement("h3");
+  titulo.className="food-title";
+  titulo.textContent=emojis[alimento]+" "+alimento.charAt(0).toUpperCase()+alimento.slice(1);
+  contenedor.appendChild(titulo);
 
-  return coincideTexto&&coincideFiltro;
+  const grid=document.createElement("div");
+  grid.className="recipe-grid";
+
+  recetas.filter(r=>r.alimento===alimento).forEach(receta=>{
+   const tarjeta=document.createElement("div");
+   tarjeta.className="recipe-card";
+
+   const nombre=document.createElement("h3");
+   nombre.textContent=receta.nombre;
+
+   const ingredientes=document.createElement("p");
+   ingredientes.textContent="🥕 "+receta.ingredientes;
+
+   const calorias=document.createElement("p");
+   calorias.textContent="🔥 "+receta.calorias+" kcal aproximadas";
+
+   const nutricion=document.createElement("p");
+   nutricion.className="nutrition-preview";
+   nutricion.innerHTML=`
+    💪 Proteínas: ${receta.proteinas} g<br>
+    🍞 Carbohidratos: ${receta.carbohidratos} g<br>
+    🥑 Grasas: ${receta.grasas} g<br>
+    🌾 Fibra: ${receta.fibra} g
+   `;
+
+   tarjeta.append(nombre,ingredientes,calorias,nutricion);
+   tarjeta.addEventListener("click",()=>abrirReceta(receta));
+   grid.appendChild(tarjeta);
+  });
+
+  contenedor.appendChild(grid);
  });
-
- document.getElementById("recipeCount").textContent=
-  lista.length+" recetas disponibles";
-
- const contenedor=document.getElementById("recipes");
-
- if(lista.length===0){
-  contenedor.innerHTML="<p class='muted'>No se han encontrado recetas.</p>";
-  return;
- }
-
- contenedor.innerHTML=lista.map(r=>{
-  const esFavorito=favoritos.includes(r.id);
-
-  return `
-   <article class="recipe" data-recipe-id="${r.id}">
-    <h3>${emojis[r.food]} ${r.name}</h3>
-    <p>${r.food.charAt(0).toUpperCase()+r.food.slice(1)}</p>
-    <p class="muted">Seleccionar para consultar la receta</p>
-    <button class="${esFavorito?"secondary":""}"
-     data-favorite-id="${r.id}">
-     ${esFavorito?"★ En favoritos":"☆ Añadir a favoritos"}
-    </button>
-   </article>
-  `;
- }).join("");
 }
 
-/* ABRIR RECETA */
+function abrirReceta(receta){
+ recetaSeleccionada=receta;
 
-function abrirReceta(id){
- const r=recetas.find(x=>x.id===id);
- if(!r)return;
+ document.getElementById("modalTitle").textContent=
+  emojis[receta.alimento]+" "+receta.nombre;
 
- recetaSeleccionada=r;
+ document.getElementById("modalIngredients").textContent=receta.ingredientes;
+ document.getElementById("modalPreparation").textContent=receta.preparacion;
 
- document.getElementById("detailImage").textContent=emojis[r.food];
- document.getElementById("detailFood").textContent="RECETA DE "+r.food.toUpperCase();
- document.getElementById("detailName").textContent=r.name;
-
- document.getElementById("detailIngredients").textContent=r.ingredients;
-
- document.getElementById("detailSteps").innerHTML=`
-  <div class="detail-step">${r.steps}</div>
-  <div class="detail-step">
-   Sirva la preparación en un plato o recipiente adecuado.
-  </div>
+ document.getElementById("modalNutrition").innerHTML=`
+  <div>🔥 Calorías: ${receta.calorias} kcal</div>
+  <div>💪 Proteínas: ${receta.proteinas} g</div>
+  <div>🍞 Carbohidratos: ${receta.carbohidratos} g</div>
+  <div>🥑 Grasas: ${receta.grasas} g</div>
+  <div>🌾 Fibra: ${receta.fibra} g</div>
  `;
 
- document.getElementById("detailNutrition").innerHTML=`
-  <span>🔥 ${r.kcal} kcal</span>
-  <span>Proteínas: ${r.protein} g</span>
-  <span>Carbohidratos: ${r.carbs} g</span>
-  <span>Grasas: ${r.fat} g</span>
-  <span>Fibra: ${r.fiber} g</span>
- `;
-
- /* OCULTAR INGREDIENTES Y PREPARACIÓN AL ABRIR */
-
- document.getElementById("recipeFull").classList.remove("visible");
- document.getElementById("toggleRecipe").textContent="Ver receta completa";
-
- actualizarBotonFavorito();
-
- document.getElementById("recipeDetail").classList.add("active");
- document.body.style.overflow="hidden";
- window.scrollTo(0,0);
+ document.getElementById("recipeModal").style.display="block";
 }
 
 function cerrarReceta(){
- document.getElementById("recipeDetail").classList.remove("active");
- document.body.style.overflow="";
+ document.getElementById("recipeModal").style.display="none";
  recetaSeleccionada=null;
 }
 
-/* BOTÓN VER RECETA COMPLETA */
+document.getElementById("closeModal").addEventListener("click",cerrarReceta);
+document.getElementById("closeModalBottom").addEventListener("click",cerrarReceta);
 
-document.getElementById("toggleRecipe").addEventListener("click",()=>{
- const contenido=document.getElementById("recipeFull");
- const boton=document.getElementById("toggleRecipe");
-
- const visible=contenido.classList.toggle("visible");
-
- boton.textContent=visible
-  ?"Ocultar receta"
-  :"Ver receta completa";
+document.getElementById("recipeModal").addEventListener("click",e=>{
+ if(e.target.id==="recipeModal") cerrarReceta();
 });
 
-/* FAVORITO EN LA FICHA */
+/* LISTA DE LA COMPRA */
 
-function actualizarBotonFavorito(){
- const boton=document.getElementById("detailFavorite");
-
- if(!recetaSeleccionada){
-  boton.textContent="☆ Añadir a favoritos";
-  return;
+function leerLista(){
+ try{
+  const guardada=JSON.parse(localStorage.getItem("foodscan-shopping"));
+  return Array.isArray(guardada)?guardada:[];
+ }catch(e){
+  return [];
  }
-
- boton.textContent=favoritos.includes(recetaSeleccionada.id)
-  ?"★ Quitar de favoritos"
-  :"☆ Añadir a favoritos";
 }
 
-document.getElementById("detailFavorite").addEventListener("click",()=>{
- if(recetaSeleccionada){
-  cambiarFavorito(recetaSeleccionada.id);
+let listaCompra=leerLista();
+
+function guardarLista(){
+ localStorage.setItem("foodscan-shopping",JSON.stringify(listaCompra));
+}
+
+function renderLista(){
+ const contenedor=document.getElementById("shoppingList");
+ contenedor.innerHTML="";
+
+ if(listaCompra.length===0){
+  const vacio=document.createElement("li");
+  vacio.className="empty";
+  vacio.textContent="Tu lista de la compra está vacía.";
+  contenedor.appendChild(vacio);
+ }else{
+  listaCompra.forEach((item,index)=>{
+   const li=document.createElement("li");
+   li.className="shopping-item"+(item.checked?" bought":"");
+
+   const checkbox=document.createElement("input");
+   checkbox.type="checkbox";
+   checkbox.checked=item.checked;
+
+   checkbox.addEventListener("change",()=>{
+    listaCompra[index].checked=checkbox.checked;
+    guardarLista();
+    renderLista();
+   });
+
+   const texto=document.createElement("span");
+   texto.textContent=item.text;
+
+   const eliminar=document.createElement("button");
+   eliminar.className="delete-item";
+   eliminar.textContent="✕";
+   eliminar.setAttribute("aria-label","Eliminar "+item.text);
+
+   eliminar.addEventListener("click",()=>{
+    listaCompra.splice(index,1);
+    guardarLista();
+    renderLista();
+   });
+
+   li.append(checkbox,texto,eliminar);
+   contenedor.appendChild(li);
+  });
+ }
+
+ const pendientes=listaCompra.filter(item=>!item.checked).length;
+ document.getElementById("shoppingCount").textContent=
+  listaCompra.length+" productos · "+pendientes+" pendientes";
+}
+
+function agregarProducto(texto){
+ texto=texto.trim();
+ if(!texto)return;
+
+ const existe=listaCompra.some(
+  item=>item.text.toLowerCase()===texto.toLowerCase()
+ );
+
+ if(!existe){
+  listaCompra.push({text:texto,checked:false});
+  guardarLista();
+  renderLista();
+ }
+}
+
+function agregarIngredientes(ingredientes){
+ ingredientes.split(",").forEach(ingrediente=>agregarProducto(ingrediente));
+}
+
+document.getElementById("addShoppingItem").addEventListener("click",()=>{
+ const input=document.getElementById("shoppingInput");
+ agregarProducto(input.value);
+ input.value="";
+ input.focus();
+});
+
+document.getElementById("shoppingInput").addEventListener("keydown",e=>{
+ if(e.key==="Enter"){
+  document.getElementById("addShoppingItem").click();
  }
 });
 
-/* CLICS DEL CATÁLOGO */
+/* VACIAR LISTA */
 
-document.getElementById("recipes").addEventListener("click",event=>{
- const boton=event.target.closest("[data-favorite-id]");
-
- if(boton){
-  event.stopPropagation();
-  cambiarFavorito(boton.dataset.favoriteId);
-  return;
- }
-
- const tarjeta=event.target.closest("[data-recipe-id]");
-
- if(tarjeta){
-  abrirReceta(tarjeta.dataset.recipeId);
- }
+document.getElementById("clearShoppingList").addEventListener("click",()=>{
+ listaCompra=[];
+ guardarLista();
+ renderLista();
 });
 
-/* FAVORITOS */
+/* AÑADIR INGREDIENTES DE RECETA */
 
-function renderFavoritos(){
- const lista=recetas.filter(r=>favoritos.includes(r.id));
- const contenedor=document.getElementById("favorites");
+document.getElementById("addRecipeIngredients").addEventListener("click",()=>{
+ if(!recetaSeleccionada)return;
 
- if(lista.length===0){
-  contenedor.innerHTML="<p class='muted'>No hay recetas guardadas.</p>";
-  return;
- }
+ agregarIngredientes(recetaSeleccionada.ingredientes);
+ cerrarReceta();
 
- contenedor.innerHTML=lista.map(r=>`
-  <div class="history-item" data-open-recipe="${r.id}" style="cursor:pointer">
-   <span class="emoji">${emojis[r.food]}</span>
-   <span>${r.name}</span>
-  </div>
- `).join("");
-}
-
-document.getElementById("favorites").addEventListener("click",event=>{
- const elemento=event.target.closest("[data-open-recipe]");
- if(elemento)abrirReceta(elemento.dataset.openRecipe);
-});
-
-/* HISTORIAL */
-
-function guardarHistorial(){
- localStorage.setItem("hist",JSON.stringify(historial));
-}
-
-function renderHistorial(){
- const contenedor=document.getElementById("history");
-
- if(historial.length===0){
-  contenedor.innerHTML="<p class='muted'>No hay análisis registrados.</p>";
-  return;
- }
-
- contenedor.innerHTML=historial.slice().reverse().map(x=>{
-  const emoji=emojis[x.food]||"🥗";
-
-  return `
-   <div class="history-item">
-    <span class="emoji">${emoji}</span>
-    <span>
-     <b>${x.food.charAt(0).toUpperCase()+x.food.slice(1)}</b><br>
-     <span class="muted">${x.date}</span>
-    </span>
-   </div>
-  `;
- }).join("");
-}
-
-/* FILTROS Y BUSCADOR */
-
-document.querySelectorAll("[data-filter]").forEach(b=>{
- b.addEventListener("click",()=>{
-  filtro=b.dataset.filter;
-  renderRecetas();
+ document.getElementById("shoppingList").scrollIntoView({
+  behavior:"smooth",
+  block:"center"
  });
 });
 
-document.getElementById("search").addEventListener("input",renderRecetas);
+/* CÁMARA Y RECONOCIMIENTO */
 
-/* CERRAR FICHA */
+let model=null;
+let stream=null;
 
-document.getElementById("backToCatalog").addEventListener("click",cerrarReceta);
-
-document.addEventListener("keydown",event=>{
- if(event.key==="Escape")cerrarReceta();
-});
-
-/* BORRAR HISTORIAL */
-
-document.getElementById("clearHistory").addEventListener("click",()=>{
- if(confirm("¿Desea eliminar todo el historial?")){
-  historial=[];
-  guardarHistorial();
-  renderHistorial();
- }
-});
-
-/* CARGAR MODELO */
+const video=document.getElementById("video");
+const modelStatus=document.getElementById("modelStatus");
+const analyzeButton=document.getElementById("analyzeButton");
+const result=document.getElementById("result");
 
 async function cargarModelo(){
- const status=document.getElementById("status");
- const boton=document.getElementById("analyze");
-
  try{
-  if(!window.tmImage){
-   throw new Error("Librería Teachable Machine no disponible");
+  modelStatus.textContent="Cargando modelo...";
+
+  if(typeof tmImage==="undefined"){
+   throw new Error("No se ha encontrado la biblioteca tmImage.");
   }
 
   model=await tmImage.load(
@@ -626,77 +623,35 @@ async function cargarModelo(){
    "./modelo/metadata.json"
   );
 
-  status.textContent="Modelo de reconocimiento cargado correctamente.";
-  boton.disabled=false;
+  modelStatus.textContent="✅ Modelo cargado correctamente.";
+  analyzeButton.disabled=!stream;
 
  }catch(error){
   console.error(error);
-  status.textContent="No se pudo cargar el modelo. Compruebe los archivos de modelo y librerías.";
-  boton.disabled=true;
+  modelStatus.textContent="❌ No se ha podido cargar el modelo. Comprueba los archivos de la carpeta modelo.";
  }
 }
 
-/* ACTIVAR CÁMARA */
-
-document.getElementById("startCamera").addEventListener("click",async()=>{
- const status=document.getElementById("status");
-
+async function activarCamara(){
  try{
   if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){
-   throw new Error("Cámara no disponible");
-  }
-
-  if(stream){
-   stream.getTracks().forEach(track=>track.stop());
+   throw new Error("La cámara no está disponible en esta página.");
   }
 
   stream=await navigator.mediaDevices.getUserMedia({
-   video:{facingMode:{ideal:"environment"}},
+   video:{
+    facingMode:{ideal:"environment"},
+    width:{ideal:640},
+    height:{ideal:480}
+   },
    audio:false
   });
 
-  const video=document.getElementById("video");
   video.srcObject=stream;
+  video.style.display="block";
+  document.getElementById("cameraPlaceholder").style.display="none";
+
   await video.play();
 
-  status.textContent="Cámara activada correctamente.";
-
- }catch(error){
-  console.error(error);
-  status.textContent="No se pudo activar la cámara. Compruebe los permisos del navegador.";
- }
-});
-
-/* APAGAR CÁMARA */
-
-document.getElementById("stopCamera").addEventListener("click",()=>{
- if(stream){
-  stream.getTracks().forEach(track=>track.stop());
-  stream=null;
- }
-
- document.getElementById("video").srcObject=null;
- document.getElementById("status").textContent="Cámara desactivada.";
-});
-
-/* ANALIZAR ALIMENTO */
-
-document.getElementById("analyze").addEventListener("click",async()=>{
- const video=document.getElementById("video");
- const result=document.getElementById("result");
- const button=document.getElementById("analyze");
-
- if(!model){
-  result.textContent="El modelo todavía no está cargado.";
-  return;
- }
-
- if(!stream||video.readyState<2){
-  result.textContent="Active primero la cámara.";
-  return;
- }
-
- if(analizando)return;
-
- analizando=true;
- button.
+  document.getElementById("startCamera").disabled=true;
+  document.getElem
