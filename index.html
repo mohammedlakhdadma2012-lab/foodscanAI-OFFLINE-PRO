@@ -304,7 +304,8 @@ function renderRecetas(){
 function abrirReceta(id){
  const r=recetas.find(x=>x.id===id);
  if(!r)return;
-
+alert("Clic correcto: " + r. name);
+ 
  recetaSeleccionada=r;
 
  document.getElementById("detailImage").textContent=emojis[r.food];
