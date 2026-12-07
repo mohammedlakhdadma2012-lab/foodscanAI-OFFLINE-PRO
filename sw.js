@@ -1,5 +1,5 @@
 
-const CACHE = "foodscanai-offline-v2";
+const CACHE = "foodscanai-offline-v3";
 
 const FILES = [
   "./",
