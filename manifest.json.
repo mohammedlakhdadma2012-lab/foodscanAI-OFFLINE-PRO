@@ -1,0 +1,11 @@
+{
+  "name": "FoodScanAI OFFLINE PRO",
+  "short_name": "FoodScanAI",
+  "description": "Reconoce alimentos y encuentra recetas.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#f1f8f3",
+  "theme_color": "#087c4b"
+}
