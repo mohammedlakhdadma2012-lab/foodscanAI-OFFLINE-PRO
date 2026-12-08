@@ -14,22 +14,19 @@ html[data-theme="dark"]{--primary:#102820;--secondary:#34775e;--bg:#111a16;--sur
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--text);font-family:Arial,sans-serif}
 header{background:var(--primary);color:white;text-align:center;padding:22px 15px}
-header h1{margin:0;font-size:25px} header p{margin:8px 0 14px;color:#d5e5dc}
+header h1{margin:0;font-size:25px}header p{margin:8px 0 14px;color:#d5e5dc}
 main{max-width:900px;margin:auto;padding:15px}
 section{background:var(--surface);border:1px solid var(--border);border-radius:15px;padding:17px;margin-bottom:17px}
-h2{font-size:19px;margin:0 0 13px;color:var(--primary)}
-html[data-theme="dark"] h2{color:#a9d8bd}
+h2{font-size:19px;margin:0 0 13px;color:var(--primary)}html[data-theme="dark"] h2{color:#a9d8bd}
 p{line-height:1.5}.muted{color:var(--muted);font-size:13px}
 button{border:0;border-radius:9px;padding:11px 15px;font-size:14px;font-weight:bold;cursor:pointer}
 .primary{background:var(--primary);color:white}.secondary{background:var(--secondary);color:white}.danger{background:#b83d3d;color:white}
-button:disabled{opacity:.5;cursor:not-allowed}
-.theme-button{background:var(--secondary);color:white;border:1px solid #ffffff55;border-radius:22px}
+button:disabled{opacity:.5;cursor:not-allowed}.theme-button{background:var(--secondary);color:white;border:1px solid #ffffff55;border-radius:22px}
 .camera-box{max-width:480px;width:100%;margin:auto;background:#080d0a;border-radius:13px;overflow:hidden;aspect-ratio:4/3;display:flex;align-items:center;justify-content:center}
 video{width:100%;height:100%;object-fit:cover}.camera-placeholder{color:white;text-align:center;padding:20px}
 .camera-controls{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-top:13px}
 .status,.result{background:var(--soft);border:1px solid var(--border);border-radius:10px;padding:12px;margin-top:13px;text-align:center;font-size:14px}
-.result{font-weight:bold}
-.recipe-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px}
+.result{font-weight:bold}.recipe-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px}
 .food-title{margin:22px 0 12px;padding-bottom:8px;border-bottom:2px solid var(--border)}
 .recipe-card{background:var(--bg);border:1px solid var(--border);border-radius:12px;padding:14px;cursor:pointer}
 .recipe-card:active{transform:scale(.99)}.recipe-card h3{margin:0 0 8px;font-size:16px}.recipe-card p{margin:7px 0;font-size:13px;color:var(--muted)}
@@ -84,15 +81,9 @@ footer{text-align:center;color:var(--muted);padding:20px;font-size:12px}
 <section>
 <h2>🛒 Lista de la compra</h2>
 <p class="muted">Añade productos o incorpora los ingredientes de una receta.</p>
-<div class="shopping-input">
-<input id="shoppingInput" type="text" placeholder="Escribe un ingrediente...">
-<button class="primary" id="addShoppingItem">Añadir</button>
-</div>
+<div class="shopping-input"><input id="shoppingInput" type="text" placeholder="Escribe un ingrediente..."><button class="primary" id="addShoppingItem">Añadir</button></div>
 <ul class="shopping-list" id="shoppingList"></ul>
-<div class="shopping-actions">
-<button class="danger" id="clearShoppingList">Vaciar lista</button>
-<span class="muted" id="shoppingCount"></span>
-</div>
+<div class="shopping-actions"><button class="danger" id="clearShoppingList">Vaciar lista</button><span class="muted" id="shoppingCount"></span></div>
 </section>
 </main>
 <footer>FoodScanAI OFFLINE PRO · Información nutricional aproximada por ración</footer>
@@ -101,18 +92,14 @@ footer{text-align:center;color:var(--muted);padding:20px;font-size:12px}
 <div class="modal-top"><h2 id="modalTitle">Receta</h2><button class="delete-item" id="closeModal" aria-label="Cerrar">✕</button></div>
 <h3>🥕 Ingredientes</h3><p id="modalIngredients"></p>
 <h3>👨‍🍳 Preparación</h3><p id="modalPreparation"></p>
-<h3>📊 Información nutricional aproximada</h3>
-<div class="nutrition" id="modalNutrition"></div>
-<div class="modal-actions">
-<button class="primary" id="addRecipeIngredients">🛒 Añadir ingredientes a la compra</button>
-<button class="secondary" id="closeModalBottom">Cerrar</button>
-</div>
+<h3>📊 Información nutricional aproximada</h3><div class="nutrition" id="modalNutrition"></div>
+<div class="modal-actions"><button class="primary" id="addRecipeIngredients">🛒 Añadir ingredientes a la compra</button><button class="secondary" id="closeModalBottom">Cerrar</button></div>
 </div>
 </div>
 <script>
 "use strict";
 
-/* DATOS: 10 RECETAS POR ALIMENTO */
+/* 40 RECETAS: 10 DE CADA ALIMENTO */
 const datos={
 manzana:[
 ["Ensalada de manzana","Manzana, lechuga y yogur natural","Lava y corta la manzana. Mézclala con la lechuga y el yogur.",150,4,28,3,4],
@@ -166,210 +153,186 @@ naranja:[
 
 const emojis={manzana:"🍎",tomate:"🍅",zanahoria:"🥕",naranja:"🍊"};
 const recetas=[];
-Object.keys(datos).forEach(alimento=>{
- datos[alimento].forEach(r=>recetas.push({
-  alimento,nombre:r[0],ingredientes:r[1],preparacion:r[2],
-  calorias:r[3],proteinas:r[4],carbohidratos:r[5],grasas:r[6],fibra:r[7]
- }));
-});
+Object.keys(datos).forEach(alimento=>datos[alimento].forEach(r=>recetas.push({
+alimento,nombre:r[0],ingredientes:r[1],preparacion:r[2],
+calorias:r[3],proteinas:r[4],carbohidratos:r[5],grasas:r[6],fibra:r[7]
+})));
 
-/* TEMA CLARO Y OSCURO */
+/* TEMA */
 const themeToggle=document.getElementById("themeToggle");
 function aplicarTema(tema){
- document.documentElement.dataset.theme=tema;
- try{localStorage.setItem("foodscan-theme",tema)}catch(e){}
- themeToggle.textContent=tema==="dark"?"☀️ Modo claro":"🌙 Modo oscuro";
- document.querySelector('meta[name="theme-color"]').content=tema==="dark"?"#102820":"#173d32";
+document.documentElement.dataset.theme=tema;
+try{localStorage.setItem("foodscan-theme",tema)}catch(e){}
+themeToggle.textContent=tema==="dark"?"☀️ Modo claro":"🌙 Modo oscuro";
+document.querySelector('meta[name="theme-color"]').content=tema==="dark"?"#102820":"#173d32";
 }
-let temaGuardado="light";
-try{temaGuardado=localStorage.getItem("foodscan-theme")||"light"}catch(e){}
+let temaGuardado="light";try{temaGuardado=localStorage.getItem("foodscan-theme")||"light"}catch(e){}
 aplicarTema(temaGuardado);
 themeToggle.addEventListener("click",()=>aplicarTema(document.documentElement.dataset.theme==="dark"?"light":"dark"));
 
-/* MOSTRAR LAS 40 RECETAS */
+/* MOSTRAR RECETAS */
 function mostrarRecetas(){
- const contenedor=document.getElementById("recipesContainer");
- contenedor.innerHTML="";
- Object.keys(datos).forEach(alimento=>{
-  const titulo=document.createElement("h3");
-  titulo.className="food-title";
-  titulo.textContent=emojis[alimento]+" "+alimento.charAt(0).toUpperCase()+alimento.slice(1);
-  contenedor.appendChild(titulo);
-  const grid=document.createElement("div");
-  grid.className="recipe-grid";
-  recetas.filter(r=>r.alimento===alimento).forEach(receta=>{
-   const tarjeta=document.createElement("article");
-   tarjeta.className="recipe-card";
-   const nombre=document.createElement("h3");nombre.textContent=receta.nombre;
-   const ingredientes=document.createElement("p");ingredientes.textContent="🥕 "+receta.ingredientes;
-   const calorias=document.createElement("p");calorias.textContent="🔥 "+receta.calorias+" kcal aproximadas";
-   const nutricion=document.createElement("p");
-   nutricion.className="nutrition-preview";
-   nutricion.innerHTML=`💪 Proteínas: ${receta.proteinas} g<br>🍞 Carbohidratos: ${receta.carbohidratos} g<br>🥑 Grasas: ${receta.grasas} g<br>🌾 Fibra: ${receta.fibra} g`;
-   tarjeta.append(nombre,ingredientes,calorias,nutricion);
-   tarjeta.addEventListener("click",()=>abrirReceta(receta));
-   grid.appendChild(tarjeta);
-  });
-  contenedor.appendChild(grid);
- });
+const contenedor=document.getElementById("recipesContainer");contenedor.innerHTML="";
+Object.keys(datos).forEach(alimento=>{
+const titulo=document.createElement("h3");titulo.className="food-title";titulo.textContent=emojis[alimento]+" "+alimento.charAt(0).toUpperCase()+alimento.slice(1);contenedor.appendChild(titulo);
+const grid=document.createElement("div");grid.className="recipe-grid";
+recetas.filter(r=>r.alimento===alimento).forEach(receta=>{
+const tarjeta=document.createElement("article");tarjeta.className="recipe-card";
+const nombre=document.createElement("h3");nombre.textContent=receta.nombre;
+const ingredientes=document.createElement("p");ingredientes.textContent=emojis[receta.alimento]+" "+receta.ingredientes;
+const calorias=document.createElement("p");calorias.textContent="🔥 "+receta.calorias+" kcal aproximadas";
+const nutricion=document.createElement("p");nutricion.className="nutrition-preview";
+nutricion.innerHTML=`💪 Proteínas: ${receta.proteinas} g<br>🍞 Carbohidratos: ${receta.carbohidratos} g<br>🥑 Grasas: ${receta.grasas} g<br>🌾 Fibra: ${receta.fibra} g`;
+tarjeta.append(nombre,ingredientes,calorias,nutricion);tarjeta.addEventListener("click",()=>abrirReceta(receta));grid.appendChild(tarjeta);
+});contenedor.appendChild(grid);
+});
 }
 
-/* DETALLE DE CADA RECETA */
+/* MODAL */
 let recetaSeleccionada=null;
 function abrirReceta(receta){
- recetaSeleccionada=receta;
- document.getElementById("modalTitle").textContent=emojis[receta.alimento]+" "+receta.nombre;
- document.getElementById("modalIngredients").textContent=receta.ingredientes;
- document.getElementById("modalPreparation").textContent=receta.preparacion;
- document.getElementById("modalNutrition").innerHTML=
- `<div>🔥 Calorías: ${receta.calorias} kcal</div>
- <div>💪 Proteínas: ${receta.proteinas} g</div>
- <div>🍞 Carbohidratos: ${receta.carbohidratos} g</div>
- <div>🥑 Grasas: ${receta.grasas} g</div>
- <div>🌾 Fibra: ${receta.fibra} g</div>`;
- document.getElementById("recipeModal").style.display="block";
+recetaSeleccionada=receta;
+document.getElementById("modalTitle").textContent=emojis[receta.alimento]+" "+receta.nombre;
+document.getElementById("modalIngredients").textContent=receta.ingredientes;
+document.getElementById("modalPreparation").textContent=receta.preparacion;
+document.getElementById("modalNutrition").innerHTML=
+`<div>🔥 Calorías: ${receta.calorias} kcal</div><div>💪 Proteínas: ${receta.proteinas} g</div><div>🍞 Carbohidratos: ${receta.carbohidratos} g</div><div>🥑 Grasas: ${receta.grasas} g</div><div>🌾 Fibra: ${receta.fibra} g</div>`;
+document.getElementById("recipeModal").style.display="block";
 }
-function cerrarReceta(){
- document.getElementById("recipeModal").style.display="none";
- recetaSeleccionada=null;
-}
+function cerrarReceta(){document.getElementById("recipeModal").style.display="none";recetaSeleccionada=null}
 document.getElementById("closeModal").addEventListener("click",cerrarReceta);
 document.getElementById("closeModalBottom").addEventListener("click",cerrarReceta);
 document.getElementById("recipeModal").addEventListener("click",e=>{if(e.target.id==="recipeModal")cerrarReceta()});
 document.addEventListener("keydown",e=>{if(e.key==="Escape")cerrarReceta()});
 
 /* LISTA DE LA COMPRA */
-function leerLista(){
- try{const x=JSON.parse(localStorage.getItem("foodscan-shopping"));return Array.isArray(x)?x:[]}catch(e){return []}
-}
+function leerLista(){try{const x=JSON.parse(localStorage.getItem("foodscan-shopping"));return Array.isArray(x)?x:[]}catch(e){return []}}
 let listaCompra=leerLista();
 function guardarLista(){try{localStorage.setItem("foodscan-shopping",JSON.stringify(listaCompra))}catch(e){}}
 function renderLista(){
- const contenedor=document.getElementById("shoppingList");
- contenedor.innerHTML="";
- if(listaCompra.length===0){
-  const vacio=document.createElement("li");vacio.className="empty";vacio.textContent="Tu lista de la compra está vacía.";contenedor.appendChild(vacio);
- }else{
-  listaCompra.forEach((item,index)=>{
-   const li=document.createElement("li");li.className="shopping-item"+(item.checked?" bought":"");
-   const check=document.createElement("input");check.type="checkbox";check.checked=!!item.checked;
-   check.addEventListener("change",()=>{listaCompra[index].checked=check.checked;guardarLista();renderLista()});
-   const texto=document.createElement("span");texto.textContent=item.text;
-   const borrar=document.createElement("button");borrar.className="delete-item";borrar.textContent="✕";borrar.setAttribute("aria-label","Eliminar "+item.text);
-   borrar.addEventListener("click",()=>{listaCompra.splice(index,1);guardarLista();renderLista()});
-   li.append(check,texto,borrar);contenedor.appendChild(li);
-  });
- }
- const pendientes=listaCompra.filter(x=>!x.checked).length;
- document.getElementById("shoppingCount").textContent=listaCompra.length+" productos · "+pendientes+" pendientes";
+const contenedor=document.getElementById("shoppingList");contenedor.innerHTML="";
+if(listaCompra.length===0){const vacio=document.createElement("li");vacio.className="empty";vacio.textContent="Tu lista de la compra está vacía.";contenedor.appendChild(vacio)}
+else listaCompra.forEach((item,index)=>{
+const li=document.createElement("li");li.className="shopping-item"+(item.checked?" bought":"");
+const check=document.createElement("input");check.type="checkbox";check.checked=!!item.checked;
+check.addEventListener("change",()=>{listaCompra[index].checked=check.checked;guardarLista();renderLista()});
+const texto=document.createElement("span");texto.textContent=item.text;
+const borrar=document.createElement("button");borrar.className="delete-item";borrar.textContent="✕";borrar.setAttribute("aria-label","Eliminar "+item.text);
+borrar.addEventListener("click",()=>{listaCompra.splice(index,1);guardarLista();renderLista()});
+li.append(check,texto,borrar);contenedor.appendChild(li);
+});
+document.getElementById("shoppingCount").textContent=listaCompra.length+" productos · "+listaCompra.filter(x=>!x.checked).length+" pendientes";
 }
 function agregarProducto(texto){
- texto=texto.trim();if(!texto)return;
- if(!listaCompra.some(x=>x.text.toLowerCase()===texto.toLowerCase())){
-  listaCompra.push({text:texto,checked:false});guardarLista();renderLista();
- }
+texto=texto.trim();if(!texto)return;
+if(!listaCompra.some(x=>x.text.toLowerCase()===texto.toLowerCase())){listaCompra.push({text:texto,checked:false});guardarLista();renderLista()}
 }
 function agregarIngredientes(texto){texto.split(",").forEach(x=>agregarProducto(x))}
-document.getElementById("addShoppingItem").addEventListener("click",()=>{
- const input=document.getElementById("shoppingInput");agregarProducto(input.value);input.value="";input.focus();
-});
+document.getElementById("addShoppingItem").addEventListener("click",()=>{const input=document.getElementById("shoppingInput");agregarProducto(input.value);input.value="";input.focus()});
 document.getElementById("shoppingInput").addEventListener("keydown",e=>{if(e.key==="Enter")document.getElementById("addShoppingItem").click()});
 document.getElementById("clearShoppingList").addEventListener("click",()=>{listaCompra=[];guardarLista();renderLista()});
-document.getElementById("addRecipeIngredients").addEventListener("click",()=>{
- if(!recetaSeleccionada)return;
- agregarIngredientes(recetaSeleccionada.ingredientes);cerrarReceta();
- document.getElementById("shoppingList").scrollIntoView({behavior:"smooth",block:"center"});
-});
+document.getElementById("addRecipeIngredients").addEventListener("click",()=>{if(!recetaSeleccionada)return;agregarIngredientes(recetaSeleccionada.ingredientes);cerrarReceta();document.getElementById("shoppingList").scrollIntoView({behavior:"smooth",block:"center"})});
 
-/* CÁMARA Y MODELO TEACHABLE MACHINE */
-let model=null,stream=null;
+/* CÁMARA Y RECONOCIMIENTO MEJORADO */
+let model=null,stream=null,analizando=false;
 const video=document.getElementById("video");
 const modelStatus=document.getElementById("modelStatus");
 const analyzeButton=document.getElementById("analyzeButton");
 const result=document.getElementById("result");
-function actualizarBotonAnalizar(){analyzeButton.disabled=!(model&&stream)}
+function actualizarBotonAnalizar(){analyzeButton.disabled=!(model&&stream)&&!analizando}
 async function cargarModelo(){
- try{
-  modelStatus.textContent="Cargando modelo...";
-  if(typeof tmImage==="undefined")throw new Error("No se encuentra tmImage.min.js");
-  model=await tmImage.load("./modelo/model.json","./modelo/metadata.json");
-  modelStatus.textContent="✅ Modelo cargado correctamente.";
-  actualizarBotonAnalizar();
- }catch(error){
-  console.error(error);
-  modelStatus.textContent="⚠️ No se pudo cargar el modelo. Las recetas siguen disponibles. Comprueba los archivos de la carpeta modelo.";
- }
+try{
+modelStatus.textContent="Cargando modelo...";
+if(typeof tmImage==="undefined")throw new Error("No se encuentra tmImage.min.js");
+model=await tmImage.load("./modelo/model.json","./modelo/metadata.json");
+modelStatus.textContent="✅ Modelo cargado correctamente.";
+actualizarBotonAnalizar();
+}catch(error){console.error("Error cargando modelo:",error);modelStatus.textContent="⚠️ No se pudo cargar el modelo. Comprueba los archivos de la carpeta modelo."}
 }
 async function activarCamara(){
- try{
-  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia)throw new Error("Cámara no disponible en esta página");
-  if(stream)stream.getTracks().forEach(t=>t.stop());
-  stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:"environment"},width:{ideal:640},height:{ideal:480}},audio:false});
-  video.srcObject=stream;video.style.display="block";await video.play();
-  document.getElementById("cameraPlaceholder").style.display="none";
-  document.getElementById("stopCamera").disabled=false;
-  modelStatus.textContent=model?"✅ Cámara activada.":"Cámara activada. Esperando el modelo...";
-  actualizarBotonAnalizar();
- }catch(error){
-  console.error(error);
-  modelStatus.textContent="No se pudo activar la cámara. Comprueba los permisos del navegador.";
- }
+try{
+if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia)throw new Error("La cámara no está disponible en este navegador o visor.");
+if(stream)stream.getTracks().forEach(t=>t.stop());
+stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:"environment"},width:{ideal:640},height:{ideal:480}},audio:false});
+video.srcObject=stream;video.style.display="block";await video.play();
+document.getElementById("cameraPlaceholder").style.display="none";
+document.getElementById("stopCamera").disabled=false;
+modelStatus.textContent=model?"✅ Cámara activada. Coloca un alimento y pulsa analizar.":"Cámara activada. Esperando el modelo...";
+actualizarBotonAnalizar();
+}catch(error){console.error("Error de cámara:",error);modelStatus.textContent="No se pudo activar la cámara. Comprueba los permisos."}
 }
 function detenerCamara(){
- if(stream){stream.getTracks().forEach(t=>t.stop());stream=null}
- video.srcObject=null;video.style.display="none";
- document.getElementById("cameraPlaceholder").style.display="block";
- document.getElementById("stopCamera").disabled=true;
- actualizarBotonAnalizar();
- modelStatus.textContent=model?"Modelo listo. Cámara apagada.":"Cargando modelo...";
+if(stream){stream.getTracks().forEach(t=>t.stop());stream=null}
+video.srcObject=null;video.style.display="none";
+document.getElementById("cameraPlaceholder").style.display="block";
+document.getElementById("stopCamera").disabled=true;
+result.style.display="none";actualizarBotonAnalizar();
+modelStatus.textContent=model?"Modelo listo. Cámara apagada.":"Cargando modelo...";
 }
 document.getElementById("startCamera").addEventListener("click",activarCamara);
 document.getElementById("stopCamera").addEventListener("click",detenerCamara);
-analyzeButton.addEventListener("click",async()=>{
- if(!model||!stream){result.style.display="block";result.textContent="Activa la cámara y espera a que el modelo esté cargado.";return}
- try{
-  analyzeButton.disabled=true;result.style.display="block";result.textContent="Analizando...";
-  const predicciones=await model.predict(video);
-  predicciones.sort((a,b)=>b.probability-a.probability);
-  const mejor = prediction[0];
 
-const confianza = mejor.probability;
-
-const confianzaMinima = 0,60 ;
-
-if (confianza < confianzaMinima) {
-  result.style.display = "block";
-  result.textContent = "❓ No reconozco el alimento con suficiente seguridad.";
-  return;
+/* Normaliza nombres de clase del modelo */
+function normalizarNombre(nombre){
+return String(nombre||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").trim();
 }
+function alimentoDeClase(nombre){
+const n=normalizarNombre(nombre);
+if(n.includes("manzana")||n.includes("apple"))return "manzana";
+if(n.includes("tomate")||n.includes("tomato"))return "tomate";
+if(n.includes("zanahoria")||n.includes("carrot"))return "zanahoria";
+if(n.includes("naranja")||n.includes("orange"))return "naranja";
+return null;
+}
+async function analizarAlimento(){
+if(analizando)return;
+if(!model){result.style.display="block";result.textContent="El modelo todavía no está cargado.";return}
+if(!stream||video.readyState<2){result.style.display="block";result.textContent="Activa la cámara y espera a que aparezca la imagen.";return}
+analizando=true;analyzeButton.disabled=true;result.style.display="block";result.textContent="🔎 Analizando..."; 
+try{
+const muestras=[];
+for(let i=0;i<5;i++){
+if(!stream)throw new Error("La cámara se ha detenido.");
+const predicciones=await model.predict(video);
+muestras.push(predicciones);
+if(i<4)await new Promise(resolve=>setTimeout(resolve,180));
+}
+const acumulado={};
+muestras.forEach(lista=>lista.forEach(p=>{
+const clave=p.className;
+acumulado[clave]=(acumulado[clave]||0)+Number(p.probability||0);
+}));
+const promedio=Object.entries(acumulado).map(([className,total])=>({className,probability:total/muestras.length})).sort((a,b)=>b.probability-a.probability);
+const mejor=promedio[0];
+if(!mejor)throw new Error("El modelo no devolvió predicciones.");
+const alimento=alimentoDeClase(mejor.className);
+const porcentaje=Math.round(mejor.probability*100);
+if(!alimento||mejor.probability<0.60){
+result.textContent="❓ No reconocido con suficiente seguridad ("+porcentaje+"%). Prueba con mejor luz, fondo sencillo y el alimento centrado.";
+return;
+}
+result.textContent=emojis[alimento]+" Alimento reconocido: "+alimento.charAt(0).toUpperCase()+alimento.slice(1)+" · Confianza: "+porcentaje+"%";
+const titulo=[...document.querySelectorAll(".food-title")].find(el=>normalizarNombre(el.textContent).includes(alimento));
+if(titulo)titulo.scrollIntoView({behavior:"smooth",block:"start"});
+}catch(error){
+console.error("Error al analizar:",error);
+result.textContent="No se pudo analizar. Comprueba que la cámara sigue activa y que el modelo está cargado.";
+}finally{
+analizando=false;actualizarBotonAnalizar();
+}
+}
+analyzeButton.addEventListener("click",analizarAlimento);
 
-  const nombre=String(mejor.className||"").toLowerCase().trim();
-  const alimento=Object.keys(emojis).find(x=>nombre.includes(x));
-  const porcentaje=Math.round(mejor.probability*100);
-  if(alimento&&mejor.probability>=0.45){
-   result.textContent=emojis[alimento]+" Alimento detectado: "+alimento+" ("+porcentaje+"%). Busca sus recetas en el catálogo.";
-   const titulo=[...document.querySelectorAll(".food-title")].find(x=>x.textContent.toLowerCase().includes(alimento));
-   if(titulo)titulo.scrollIntoView({behavior:"smooth",block:"start"});
-  }else{
-   result.textContent="Resultado: "+mejor.className+" ("+porcentaje+"%). Intenta acercar el alimento y repetir el análisis.";
-  }
- }catch(error){
-  console.error(error);result.textContent="No se pudo analizar la imagen. Inténtalo otra vez.";
- }finally{actualizarBotonAnalizar()}
-});
-
-/* INICIAR TODO */
+/* INICIAR */
 mostrarRecetas();
 renderLista();
 cargarModelo();
 
-/* ACTUALIZAR EL SERVICE WORKER */
+/* SERVICE WORKER */
 if("serviceWorker" in navigator){
- window.addEventListener("load",()=>{
-  navigator.serviceWorker.register("./sw.js")
-   .then(reg=>console.log("Service Worker activo:",reg.scope))
-   .catch(err=>console.error("Error del Service Worker:",err));
- });
+window.addEventListener("load",()=>{
+navigator.serviceWorker.register("./sw.js").catch(error=>console.error("Error registrando Service Worker:",error));
+});
 }
 </script>
 </body>
