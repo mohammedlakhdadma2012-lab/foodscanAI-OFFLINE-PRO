@@ -27,7 +27,7 @@ button:disabled{opacity:.5;cursor:not-allowed}
 video{width:100%;height:100%;object-fit:cover}.camera-placeholder{color:white;text-align:center;padding:20px}
 .camera-controls{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-top:13px}
 .status,.result{background:var(--soft);border:1px solid var(--border);border-radius:10px;padding:12px;margin-top:13px;text-align:center;font-size:14px}
-.result{font-weight:bold}.recipe-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px}
+.result{font-weight:bold}.analysis-card{margin-top:14px;padding:14px;border:1px solid var(--border);border-radius:12px;background:var(--surface);text-align:left}.analysis-card h3{margin:0 0 9px;color:var(--primary)}html[data-theme="dark"] .analysis-card h3{color:#a9d8bd}.analysis-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px;margin:12px 0}.analysis-card label{display:block;font-size:13px;font-weight:bold;margin:8px 0 5px}.analysis-card select{width:100%;padding:10px;border:1px solid var(--border);border-radius:8px;background:var(--bg);color:var(--text);font-size:14px}.analysis-note{font-size:13px;color:var(--muted);font-weight:normal}.analysis-warning{padding:10px;border-radius:9px;background:#fff0d9;color:#754500;margin-top:10px;font-size:13px}.analysis-danger{padding:10px;border-radius:9px;background:#fde7e7;color:#8b2020;margin-top:10px;font-size:13px}.report-lines{font-size:13px;line-height:1.6}.recipe-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px}
 .food-title{margin:22px 0 12px;padding-bottom:8px;border-bottom:2px solid var(--border)}
 .recipe-card{background:var(--bg);border:1px solid var(--border);border-radius:12px;padding:14px;cursor:pointer}
 .recipe-card:active{transform:scale(.99)}.recipe-card h3{margin:0 0 8px;font-size:16px}.recipe-card p{margin:7px 0;font-size:13px;color:var(--muted)}
@@ -73,6 +73,7 @@ footer{text-align:center;color:var(--muted);padding:20px;font-size:12px}
 </div>
 <div class="status" id="modelStatus">Cargando modelo de reconocimiento...</div>
 <div class="result" id="result" style="display:none"></div>
+<div id="foodReport" class="analysis-card" style="display:none"></div>
 </section>
 <section>
 <h2>🥗 Todas las recetas</h2>
@@ -167,7 +168,7 @@ function aplicarTema(tema){
 let temaGuardado="light";
 try{temaGuardado=localStorage.getItem("foodscan-theme")||"light"}catch(e){}
 aplicarTema(temaGuardado);
-themeToggle.addEventListener("click",()=>aplicarTema(document.documentElement.dataset.theme==="dark"?"light":"dark"));
+themeToggle.addEventListener("click",()=>aplicarTema(document.documentElement.dataset.theme=== "dark"?"light":"dark"));
 
 function mostrarRecetas(){
  const contenedor=document.getElementById("recipesContainer");contenedor.innerHTML="";
@@ -262,7 +263,7 @@ function actualizarBotonAnalizar(){analyzeButton.disabled=!(model&&stream&&!anal
 async function cargarModelo(){
  try{
   modelStatus.textContent="Cargando modelo...";
-  if(typeof tmImage==="undefined")throw new Error("No se encuentra tmImage.min.js");
+  if(typeof tmImage=== "undefined")throw new Error("No se encuentra tmImage.min.js");
   model=await tmImage.load("./modelo/model.json","./modelo/metadata.json");
   modelStatus.textContent="✅ Modelo cargado correctamente.";actualizarBotonAnalizar();
  }catch(error){console.error("Error cargando modelo:",error);modelStatus.textContent="⚠️ No se pudo cargar el modelo. Comprueba los archivos de la carpeta modelo."}
@@ -284,7 +285,7 @@ function detenerCamara(){
  video.srcObject=null;video.style.display="none";
  document.getElementById("cameraPlaceholder").style.display="block";
  document.getElementById("stopCamera").disabled=true;
- result.style.display="none";actualizarBotonAnalizar();
+ result.style.display="none";document.getElementById("foodReport").style.display="none";actualizarBotonAnalizar();
  modelStatus.textContent=model?"Modelo listo. Cámara apagada.":"Cargando modelo...";
 }
 document.getElementById("startCamera").addEventListener("click",activarCamara);
@@ -298,11 +299,62 @@ function alimentoDeClase(nombre){
  if(n.includes("naranja")||n.includes("orange"))return "naranja";
  return null;
 }
+const datosAlimentos={
+ manzana:{nombre:"Manzana",energia:52,fibra:2.4,vitaminas:"Vitamina C (cantidad moderada)",minerales:"Potasio",conservar:"Guárdala en el cajón de verduras del frigorífico. Sepárala de alimentos que puedan absorber olores.",duracion:"Como orientación, suele conservarse varias semanas en el frigorífico; a temperatura ambiente madura y se deteriora antes.",maduracion:"Una manzana madura suele tener aroma agradable y ceder muy ligeramente al presionarla, según la variedad."},
+ tomate:{nombre:"Tomate",energia:18,fibra:1.2,vitaminas:"Vitamina C y provitamina A",minerales:"Potasio",conservar:"Déjalo a temperatura ambiente hasta que alcance la madurez deseada. Si está muy maduro, puedes refrigerarlo y consumirlo pronto.",duracion:"Como orientación, unos días a temperatura ambiente si está maduro; en el frigorífico puede durar algo más, aunque cambia su textura.",maduracion:"El color depende de la variedad. Un tomate maduro suele tener color uniforme, aroma y una ligera elasticidad."},
+ zanahoria:{nombre:"Zanahoria",energia:41,fibra:2.8,vitaminas:"Provitamina A (betacaroteno) y vitamina K",minerales:"Potasio",conservar:"Retira las hojas si las tiene y guárdala en el frigorífico, en una bolsa o recipiente que evite que se reseque.",duracion:"Como orientación, puede durar varias semanas refrigerada si se mantiene fresca y sin humedad excesiva.",maduracion:"La zanahoria fresca suele ser firme y tener color característico. La blandura o textura viscosa puede indicar deterioro."},
+ naranja:{nombre:"Naranja",energia:47,fibra:2.4,vitaminas:"Vitamina C y folato",minerales:"Potasio",conservar:"Guárdala en un lugar fresco y ventilado; el frigorífico puede alargar su conservación.",duracion:"Como orientación, suele durar varios días a temperatura ambiente y más tiempo refrigerada.",maduracion:"Una naranja madura suele tener aroma cítrico y sentirse firme; el color por sí solo no confirma la madurez."}
+};
+let alimentoActual=null;
+function mostrarInforme(alimento){
+ alimentoActual=alimento;
+ const d=datosAlimentos[alimento];
+ const panel=document.getElementById("foodReport");
+ panel.style.display="block";
+ panel.innerHTML=`<h3>📋 Informe del alimento: ${emojis[alimento]} ${d.nombre}</h3>
+ <p class="analysis-note">El modelo reconoce el tipo de alimento. La maduración y el moho no se pueden confirmar con el modelo actual: revisa el alimento y selecciona lo que observas.</p>
+ <div class="analysis-grid">
+  <div><label for="ripenessSelect">Nivel de maduración</label><select id="ripenessSelect"><option value="No estoy seguro">No estoy seguro</option><option value="Verde o poco maduro">Verde o poco maduro</option><option value="Maduro">Maduro</option><option value="Muy maduro">Muy maduro</option></select></div>
+  <div><label for="moldSelect">¿Observas moho?</label><select id="moldSelect"><option value="No lo aprecio">No lo aprecio</option><option value="Sí, observo posible moho">Sí, observo posible moho</option><option value="No estoy seguro">No estoy seguro</option></select></div>
+  <div><label for="damageSelect">¿Está blando, viscoso o dañado?</label><select id="damageSelect"><option value="No">No</option><option value="Sí">Sí</option><option value="No estoy seguro">No estoy seguro</option></select></div>
+ </div>
+ <div class="analysis-grid">
+  <div><strong>⚡ Energía aproximada</strong><br>${d.energia} kcal por 100 g</div>
+  <div><strong>🌾 Fibra</strong><br>${d.fibra} g por 100 g</div>
+  <div><strong>🍊 Vitaminas</strong><br>${d.vitaminas}</div>
+  <div><strong>🧂 Minerales</strong><br>${d.minerales}</div>
+ </div>
+ <p><strong>❄️ Conservación:</strong> ${d.conservar}</p>
+ <p><strong>📅 Duración orientativa:</strong> ${d.duracion}</p>
+ <p><strong>🔎 Cómo valorar la madurez:</strong> ${d.maduracion}</p>
+ <button class="primary" id="updateFoodReport" type="button">Actualizar informe</button>
+ <div id="foodReportSummary" class="report-lines" aria-live="polite"></div>
+ <p class="analysis-note">La duración depende de la frescura inicial, la temperatura y el almacenamiento. No uses esta estimación como garantía de seguridad.</p>`;
+ document.getElementById("updateFoodReport").addEventListener("click",actualizarInforme);
+ actualizarInforme();
+}
+function actualizarInforme(){
+ if(!alimentoActual)return;
+ const madurez=document.getElementById("ripenessSelect").value;
+ const moho=document.getElementById("moldSelect").value;
+ const deterioro=document.getElementById("damageSelect").value;
+ const summary=document.getElementById("foodReportSummary");
+ let aviso="";
+ if(moho.startsWith("Sí")||deterioro==="Sí"){
+  aviso='<div class="analysis-danger"><strong>⚠️ Precaución:</strong> No consumas el alimento si observas moho o señales claras de deterioro. No lo pruebes para comprobarlo; deséchalo.</div>';
+ }else if(moho==="No estoy seguro"||deterioro==="No estoy seguro"){
+  aviso='<div class="analysis-warning">Si tienes dudas sobre su estado, no lo consumas. La cámara no puede descartar contaminación o deterioro.</div>';
+ }else{
+  aviso='<div class="analysis-warning">La ausencia de moho visible no garantiza que el alimento sea seguro. Comprueba también olor, textura y conservación.</div>';
+ }
+ summary.innerHTML=`<p><strong>Resultado de tu revisión:</strong> ${madurez}.<br><strong>Moho:</strong> ${moho}.<br><strong>Deterioro visible:</strong> ${deterioro}.</p>${aviso}`;
+}
+
 async function analizarAlimento(){
  if(analizando)return;
  if(!model){result.style.display="block";result.textContent="El modelo todavía no está cargado.";return}
  if(!stream||video.readyState<2){result.style.display="block";result.textContent="Activa la cámara y espera a que aparezca la imagen.";return}
- analizando=true;actualizarBotonAnalizar();result.style.display="block";result.textContent="🔎 Analizando...";
+ analizando=true;actualizarBotonAnalizar();document.getElementById("foodReport").style.display="none";result.style.display="block";result.textContent="🔎 Analizando...";
  try{
   const muestras=[];
   for(let i=0;i<5;i++){
@@ -318,7 +370,8 @@ async function analizarAlimento(){
   if(!alimento||mejor.probability<0.60){
    result.textContent="❓ No reconocido con suficiente seguridad ("+porcentaje+"%). Prueba con mejor luz, fondo sencillo y el alimento centrado.";return;
   }
-  result.textContent=emojis[alimento]+" Alimento reconocido: "+alimento.charAt(0).toUpperCase()+alimento.slice(1)+" · Confianza: "+porcentaje+"%";
+  result.textContent=emojis[alimento]+" Alimento reconocido: "+alimento.charAt(0).toUpperCase()+alimento.slice(1)+".";
+  mostrarInforme(alimento);
   const titulo=[...document.querySelectorAll(".food-title")].find(el=>normalizarNombre(el.textContent).includes(alimento));
   if(titulo)titulo.scrollIntoView({behavior:"smooth",block:"start"});
  }catch(error){console.error("Error al analizar:",error);result.textContent="No se pudo analizar. Comprueba que la cámara sigue activa y que el modelo está cargado."}
