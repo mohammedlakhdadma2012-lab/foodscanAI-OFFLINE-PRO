@@ -61,7 +61,7 @@ footer{text-align:center;color:var(--muted);padding:20px;font-size:12px}
 <main>
 <section>
 <h2>📷 Cámara única: alimento y moho</h2>
-<p class="muted">Activa la cámara una sola vez. Haz una foto y la misma imagen se analizará con los dos modelos.</p>
+<p class="muted">Activa la cámara una sola vez. Coloca un solo alimento real cerca de la cámara, con buena luz y sin pantallas de fondo. La misma foto se revisará con los dos modelos.</p>
 <div class="camera-box">
  <video id="video" autoplay playsinline muted style="display:none"></video>
  <div class="camera-placeholder" id="cameraPlaceholder"><div style="font-size:45px">📷</div><p>La cámara aparecerá aquí</p></div>
@@ -70,10 +70,6 @@ footer{text-align:center;color:var(--muted);padding:20px;font-size:12px}
  <button class="primary" id="startCamera">Activar cámara</button>
  <button class="danger" id="stopCamera" disabled>Detener cámara</button>
  <button class="secondary" id="capturePhoto" disabled>Hacer foto y analizar</button>
-</div>
-<div class="camera-box" style="margin-top:14px;background:var(--soft);">
- <img id="photoPreview" alt="Foto capturada del alimento" style="display:none;width:100%;height:100%;object-fit:contain;">
- <div class="camera-placeholder" id="photoPlaceholder" style="color:var(--text);"><div style="font-size:38px">🖼️</div><p>La foto aparecerá aquí</p></div>
 </div>
 <div class="status" id="modelStatus">Cargando modelo de alimentos...</div>
 <div class="status" id="moldModelStatus">Cargando modelo de moho...</div>
@@ -267,8 +263,6 @@ const moldModelStatus=document.getElementById("moldModelStatus");
 const result=document.getElementById("result");
 const moldResult=document.getElementById("moldResult");
 const capturePhoto=document.getElementById("capturePhoto");
-const photoPreview=document.getElementById("photoPreview");
-const photoPlaceholder=document.getElementById("photoPlaceholder");
 
 async function cargarModelo(){
  try{
@@ -337,7 +331,6 @@ function interpretarClaseMoho(nombre){
 function guardarFoto(blob){
  if(photoUrl)URL.revokeObjectURL(photoUrl);
  photoBlob=blob;photoUrl=URL.createObjectURL(blob);
- photoPreview.src=photoUrl;photoPreview.style.display="block";photoPlaceholder.style.display="none";
 }
 capturePhoto.addEventListener("click",async()=>{
  if(!stream||video.readyState<2||analizando)return;
@@ -356,6 +349,32 @@ async function cargarImagenFoto(){
  await new Promise((resolve,reject)=>{img.onload=resolve;img.onerror=reject});
  return img;
 }
+async function predecirEnVariasVistas(modelo,img){
+ const w=img.naturalWidth||img.width,h=img.naturalHeight||img.height;
+ const vistas=[
+  {x:0,y:0,w,h},
+  {x:w*.10,y:h*.10,w:w*.80,h:h*.80},
+  {x:w*.20,y:h*.20,w:w*.60,h:h*.60}
+ ];
+ const resultados=[];
+ for(const v of vistas){
+  const canvas=document.createElement("canvas");
+  canvas.width=224;canvas.height=224;
+  const ctx=canvas.getContext("2d");
+  ctx.drawImage(img,v.x,v.y,v.w,v.h,0,0,224,224);
+  resultados.push(await modelo.predict(canvas));
+ }
+ const nombres=[...new Set(resultados.flat().map(p=>p.className))];
+ const promedio=nombres.map(className=>({
+  className,
+  probability:resultados.reduce((sum,lista)=>{
+   const item=lista.find(p=>p.className===className);
+   return sum+(item?item.probability:0);
+  },0)/resultados.length
+ })).sort((a,b)=>b.probability-a.probability);
+ const votos=resultados.map(lista=>lista.slice().sort((a,b)=>b.probability-a.probability)[0]?.className);
+ return {promedio,votos};
+}
 async function analizarFotoCompleta(){
  if(!photoBlob||!model){
   result.style.display="block";
@@ -369,11 +388,12 @@ async function analizarFotoCompleta(){
  moldResult.textContent=moldModel?"🔎 Revisando señales visibles de moho...":"Modelo de moho pendiente de instalar.";
  try{
   const img=await cargarImagenFoto();
-  const predFood=await model.predict(img);
-  const ordenFood=predFood.slice().sort((a,b)=>b.probability-a.probability);
+  const foodCheck=await predecirEnVariasVistas(model,img);
+  const ordenFood=foodCheck.promedio;
   const mejor=ordenFood[0];
   const alimento=mejor?alimentoDeClase(mejor.className):null;
-  if(!alimento||mejor.probability<0.60){
+  const votosAlimento=foodCheck.votos.filter(nombre=>alimentoDeClase(nombre)===alimento).length;
+  if(!alimento||mejor.probability<0.72||votosAlimento<2){
    result.textContent="❓ No se reconoce el alimento con suficiente seguridad. Prueba con más luz y enfoca un solo alimento.";
   }else{
    const nombre=alimento.charAt(0).toUpperCase()+alimento.slice(1);
@@ -391,16 +411,17 @@ async function analizarFotoCompleta(){
   if(!moldModel){
    moldResult.textContent="No se ha podido revisar el moho: falta instalar el segundo modelo en modelo_moho/.";
   }else{
-   const predMold=await moldModel.predict(img);
-   const ordenMold=predMold.slice().sort((a,b)=>b.probability-a.probability);
+   const moldCheck=await predecirEnVariasVistas(moldModel,img);
+   const ordenMold=moldCheck.promedio;
    const mejorMoho=ordenMold[0];
    const tipo=mejorMoho?interpretarClaseMoho(mejorMoho.className):null;
-   if(!mejorMoho||!tipo||mejorMoho.probability<0.70){
-    moldResult.textContent="No se puede determinar con esta foto. Prueba con más luz y enfoca la superficie.";
+   const votosMoho=moldCheck.votos.filter(nombre=>interpretarClaseMoho(nombre)===tipo).length;
+   if(!mejorMoho||!tipo||mejorMoho.probability<0.85||votosMoho<2){
+    moldResult.textContent="No se puede determinar con suficiente confianza. Haz otra foto con buena luz y enfoca la superficie del alimento.";
    }else if(tipo==="con"){
-    moldResult.textContent="⚠️ Posibles señales visibles de moho. No consumas el alimento.";
+    moldResult.textContent="⚠️ El modelo detecta posibles señales visibles de moho. No consumas el alimento si observas moho o tienes dudas; pide ayuda a un adulto.";
    }else{
-    moldResult.textContent="No se aprecia moho en la imagen. Esto no garantiza que el alimento sea seguro.";
+    moldResult.textContent="No se aprecian señales claras de moho en la foto. Esto NO garantiza que el alimento sea seguro.";
    }
   }
  }catch(error){
