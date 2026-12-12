@@ -168,7 +168,7 @@ function aplicarTema(tema){
 let temaGuardado="light";
 try{temaGuardado=localStorage.getItem("foodscan-theme")||"light"}catch(e){}
 aplicarTema(temaGuardado);
-themeToggle.addEventListener("click",()=>aplicarTema(document.documentElement.dataset.theme=== "dark"?"light":"dark"));
+themeToggle.addEventListener("click",()=>aplicarTema(document.documentElement.dataset.theme==="dark"?"light":"dark"));
 
 function mostrarRecetas(){
  const contenedor=document.getElementById("recipesContainer");contenedor.innerHTML="";
@@ -263,7 +263,7 @@ function actualizarBotonAnalizar(){analyzeButton.disabled=!(model&&stream&&!anal
 async function cargarModelo(){
  try{
   modelStatus.textContent="Cargando modelo...";
-  if(typeof tmImage=== "undefined")throw new Error("No se encuentra tmImage.min.js");
+  if(typeof tmImage==="undefined")throw new Error("No se encuentra tmImage.min.js");
   model=await tmImage.load("./modelo/model.json","./modelo/metadata.json");
   modelStatus.textContent="✅ Modelo cargado correctamente.";actualizarBotonAnalizar();
  }catch(error){console.error("Error cargando modelo:",error);modelStatus.textContent="⚠️ No se pudo cargar el modelo. Comprueba los archivos de la carpeta modelo."}
@@ -331,6 +331,10 @@ function mostrarInforme(alimento){
  <div id="foodReportSummary" class="report-lines" aria-live="polite"></div>
  <p class="analysis-note">La duración depende de la frescura inicial, la temperatura y el almacenamiento. No uses esta estimación como garantía de seguridad.</p>`;
  document.getElementById("updateFoodReport").addEventListener("click",actualizarInforme);
+ // El informe se actualiza al cambiar cualquiera de las observaciones.
+ ["ripenessSelect","moldSelect","damageSelect"].forEach(id=>{
+  document.getElementById(id).addEventListener("change",actualizarInforme);
+ });
  actualizarInforme();
 }
 function actualizarInforme(){
@@ -366,14 +370,16 @@ async function analizarAlimento(){
   muestras.forEach(lista=>lista.forEach(p=>{acumulado[p.className]=(acumulado[p.className]||0)+Number(p.probability||0)}));
   const promedio=Object.entries(acumulado).map(([className,total])=>({className,probability:total/muestras.length})).sort((a,b)=>b.probability-a.probability);
   const mejor=promedio[0];if(!mejor)throw new Error("El modelo no devolvió predicciones.");
-  const alimento=alimentoDeClase(mejor.className);const porcentaje=Math.round(mejor.probability*100);
+  const alimento=alimentoDeClase(mejor.className);
   if(!alimento||mejor.probability<0.60){
-   result.textContent="❓ No reconocido con suficiente seguridad ("+porcentaje+"%). Prueba con mejor luz, fondo sencillo y el alimento centrado.";return;
+   result.textContent="❓ No se ha reconocido con suficiente seguridad. Prueba con mejor luz, fondo sencillo y el alimento centrado.";
+   document.getElementById("foodReport").style.display="none";
+   return;
   }
   result.textContent=emojis[alimento]+" Alimento reconocido: "+alimento.charAt(0).toUpperCase()+alimento.slice(1)+".";
   mostrarInforme(alimento);
-  const titulo=[...document.querySelectorAll(".food-title")].find(el=>normalizarNombre(el.textContent).includes(alimento));
-  if(titulo)titulo.scrollIntoView({behavior:"smooth",block:"start"});
+  // Lleva al informe recién creado, no a la sección de recetas.
+  document.getElementById("foodReport").scrollIntoView({behavior:"smooth",block:"center"});
  }catch(error){console.error("Error al analizar:",error);result.textContent="No se pudo analizar. Comprueba que la cámara sigue activa y que el modelo está cargado."}
  finally{analizando=false;actualizarBotonAnalizar()}
 }
