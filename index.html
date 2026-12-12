@@ -60,36 +60,26 @@ footer{text-align:center;color:var(--muted);padding:20px;font-size:12px}
 </header>
 <main>
 <section>
-<h2>📷 Reconocimiento de alimentos</h2>
-<p class="muted">Coloca un alimento delante de la cámara y pulsa analizar.</p>
+<h2>📷 Cámara única: alimento y moho</h2>
+<p class="muted">Activa la cámara una sola vez. Haz una foto y la misma imagen se analizará con los dos modelos.</p>
 <div class="camera-box">
-<video id="video" autoplay playsinline muted style="display:none"></video>
-<div class="camera-placeholder" id="cameraPlaceholder"><div style="font-size:45px">📷</div><p>La cámara aparecerá aquí</p></div>
+ <video id="video" autoplay playsinline muted style="display:none"></video>
+ <div class="camera-placeholder" id="cameraPlaceholder"><div style="font-size:45px">📷</div><p>La cámara aparecerá aquí</p></div>
 </div>
 <div class="camera-controls">
-<button class="primary" id="startCamera">Activar cámara</button>
-<button class="danger" id="stopCamera" disabled>Detener cámara</button>
-<button class="secondary" id="analyzeButton" disabled>Analizar alimento</button>
+ <button class="primary" id="startCamera">Activar cámara</button>
+ <button class="danger" id="stopCamera" disabled>Detener cámara</button>
+ <button class="secondary" id="capturePhoto" disabled>Hacer foto y analizar</button>
 </div>
-<div class="status" id="modelStatus">Cargando modelo de reconocimiento...</div>
- <div class="result" id="result" style="display:none"></div>
-</section>
-<section>
-<h2>🔍 Revisión visual de moho</h2>
-<p class="muted">Haz una foto clara del alimento. Esta función necesita un segundo modelo entrenado para reconocer moho.</p>
-<div class="camera-box" style="background:var(--soft);">
- <img id="moldPhotoPreview" alt="Foto del alimento" style="display:none;width:100%;height:100%;object-fit:contain;">
- <div class="camera-placeholder" id="moldPhotoPlaceholder" style="color:var(--text);"><div style="font-size:42px">📸</div><p>La foto aparecerá aquí</p></div>
+<div class="camera-box" style="margin-top:14px;background:var(--soft);">
+ <img id="photoPreview" alt="Foto capturada del alimento" style="display:none;width:100%;height:100%;object-fit:contain;">
+ <div class="camera-placeholder" id="photoPlaceholder" style="color:var(--text);"><div style="font-size:38px">🖼️</div><p>La foto aparecerá aquí</p></div>
 </div>
-<div class="camera-controls">
- <button class="secondary" id="captureMoldPhoto" disabled>Hacer foto</button>
- <button class="secondary" id="chooseMoldPhoto">Elegir foto</button>
- <button class="primary" id="analyzeMoldPhoto" disabled>Analizar foto</button>
- <input id="moldPhotoInput" type="file" accept="image/*" capture="environment" style="display:none">
-</div>
-<div class="status" id="moldModelStatus">Modelo visual de moho: no configurado.</div>
+<div class="status" id="modelStatus">Cargando modelo de alimentos...</div>
+<div class="status" id="moldModelStatus">Cargando modelo de moho...</div>
+<div class="result" id="result" style="display:none"></div>
 <div class="result" id="moldResult" style="display:none"></div>
-<p class="muted">La foto no puede confirmar que un alimento sea seguro. Si ves moho, no lo consumas. La ausencia de moho visible tampoco garantiza su seguridad.</p>
+<p class="muted">La detección solo busca señales visibles. No puede confirmar que un alimento sea seguro. Si observas moho, no lo consumas; la ausencia de moho visible tampoco garantiza su seguridad.</p>
 </section>
 <section>
 <h2>🥗 Todas las recetas</h2>
@@ -269,20 +259,38 @@ document.getElementById("addRecipeIngredients").addEventListener("click",()=>{
  document.getElementById("shoppingList").scrollIntoView({behavior:"smooth",block:"center"});
 });
 
-/* CÁMARA Y RECONOCIMIENTO */
-let model=null,stream=null,analizando=false;
+/* UNA SOLA CÁMARA Y UNA SOLA FOTO PARA LOS DOS MODELOS */
+let model=null,moldModel=null,stream=null,photoBlob=null,photoUrl=null,analizando=false;
 const video=document.getElementById("video");
 const modelStatus=document.getElementById("modelStatus");
-const analyzeButton=document.getElementById("analyzeButton");
+const moldModelStatus=document.getElementById("moldModelStatus");
 const result=document.getElementById("result");
-function actualizarBotonAnalizar(){analyzeButton.disabled=!(model&&stream&&!analizando)}
+const moldResult=document.getElementById("moldResult");
+const capturePhoto=document.getElementById("capturePhoto");
+const photoPreview=document.getElementById("photoPreview");
+const photoPlaceholder=document.getElementById("photoPlaceholder");
+
 async function cargarModelo(){
  try{
-  modelStatus.textContent="Cargando modelo...";
+  modelStatus.textContent="Cargando modelo de alimentos...";
   if(typeof tmImage==="undefined")throw new Error("No se encuentra tmImage.min.js");
   model=await tmImage.load("./modelo/model.json","./modelo/metadata.json");
-  modelStatus.textContent="✅ Modelo cargado correctamente.";actualizarBotonAnalizar();
- }catch(error){console.error("Error cargando modelo:",error);modelStatus.textContent="⚠️ No se pudo cargar el modelo. Comprueba los archivos de la carpeta modelo."}
+  modelStatus.textContent="✅ Modelo de alimentos cargado.";
+ }catch(error){
+  console.error("Error cargando modelo de alimentos:",error);
+  modelStatus.textContent="⚠️ No se pudo cargar el modelo de alimentos. Revisa la carpeta modelo/.";
+ }
+}
+async function cargarModeloMoho(){
+ try{
+  if(typeof tmImage==="undefined")throw new Error("Bibliotecas no disponibles");
+  moldModel=await tmImage.load("./modelo_moho/model.json","./modelo_moho/metadata.json");
+  moldModelStatus.textContent="✅ Modelo de moho cargado.";
+ }catch(error){
+  moldModel=null;
+  moldModelStatus.textContent="⚠️ Falta el modelo: añade model.json, metadata.json y el archivo de pesos indicado dentro de modelo_moho/.";
+  console.info("Modelo de moho pendiente de instalar.",error);
+ }
 }
 async function activarCamara(){
  try{
@@ -292,21 +300,26 @@ async function activarCamara(){
   video.srcObject=stream;video.style.display="block";await video.play();
   document.getElementById("cameraPlaceholder").style.display="none";
   document.getElementById("stopCamera").disabled=false;
-  modelStatus.textContent=model?"✅ Cámara activada. Coloca un alimento y pulsa analizar.":"Cámara activada. Esperando el modelo...";
-  actualizarBotonAnalizar();actualizarBotonesMoho();
- }catch(error){console.error("Error de cámara:",error);modelStatus.textContent="No se pudo activar la cámara. Comprueba los permisos."}
+  capturePhoto.disabled=false;
+  modelStatus.textContent=model?"✅ Cámara activa. Coloca el alimento y haz una foto.":"Cámara activa. Esperando el modelo de alimentos...";
+ }catch(error){
+  console.error("Error de cámara:",error);
+  modelStatus.textContent="No se pudo activar la cámara. Comprueba los permisos.";
+ }
 }
 function detenerCamara(){
  if(stream){stream.getTracks().forEach(t=>t.stop());stream=null}
  video.srcObject=null;video.style.display="none";
  document.getElementById("cameraPlaceholder").style.display="block";
  document.getElementById("stopCamera").disabled=true;
- result.style.display="none";actualizarBotonAnalizar();actualizarBotonesMoho();
- modelStatus.textContent=model?"Modelo listo. Cámara apagada.":"Cargando modelo...";
+ capturePhoto.disabled=true;
 }
 document.getElementById("startCamera").addEventListener("click",activarCamara);
 document.getElementById("stopCamera").addEventListener("click",detenerCamara);
-function normalizarNombre(nombre){return String(nombre||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").trim()}
+
+function normalizarNombre(nombre){
+ return String(nombre||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").trim();
+}
 function alimentoDeClase(nombre){
  const n=normalizarNombre(nombre);
  if(n.includes("manzana")||n.includes("apple"))return "manzana";
@@ -315,100 +328,89 @@ function alimentoDeClase(nombre){
  if(n.includes("naranja")||n.includes("orange"))return "naranja";
  return null;
 }
-/* REVISIÓN VISUAL DE MOHO: requiere un segundo modelo Teachable Machine
-   con dos clases: "Con moho" y "Sin moho" en la carpeta modelo_moho/. */
-let moldModel=null, moldPhoto=null;
-const moldModelStatus=document.getElementById("moldModelStatus");
-const moldResult=document.getElementById("moldResult");
-const moldPreview=document.getElementById("moldPhotoPreview");
-const moldPlaceholder=document.getElementById("moldPhotoPlaceholder");
-const captureMoldPhoto=document.getElementById("captureMoldPhoto");
-const analyzeMoldPhoto=document.getElementById("analyzeMoldPhoto");
-const moldPhotoInput=document.getElementById("moldPhotoInput");
-function actualizarBotonesMoho(){
- captureMoldPhoto.disabled=!(stream&&video.readyState>=2);
- analyzeMoldPhoto.disabled=!(moldPhoto&&moldModel);
-}
-async function cargarModeloMoho(){
- try{
-  if(typeof tmImage==="undefined")throw new Error("Bibliotecas no disponibles");
-  moldModel=await tmImage.load("./modelo_moho/model.json","./modelo_moho/metadata.json");
-  moldModelStatus.textContent="✅ Modelo de moho cargado.";
-  actualizarBotonesMoho();
- }catch(error){
-  moldModel=null;
-  moldModelStatus.textContent="⚠️ Falta el modelo de moho. Añade model.json, metadata.json y pesos.bin en modelo_moho/.";
-  console.info("Modelo de moho no instalado todavía.",error);
- }
-}
-function mostrarFotoMoho(blobOrFile){
- if(!blobOrFile)return;
- if(moldPhoto&&moldPhoto.url)URL.revokeObjectURL(moldPhoto.url);
- const url=URL.createObjectURL(blobOrFile);
- moldPhoto={url};moldPreview.src=url;moldPreview.style.display="block";moldPlaceholder.style.display="none";
- moldResult.style.display="block";moldResult.textContent=moldModel?"Foto preparada. Pulsa Analizar foto.":"Foto cargada. Para analizarla automáticamente falta instalar el modelo de moho.";
- actualizarBotonesMoho();
-}
-captureMoldPhoto.addEventListener("click",()=>{
- if(!stream||video.readyState<2)return;
- const canvas=document.createElement("canvas");canvas.width=video.videoWidth;canvas.height=video.videoHeight;
- canvas.getContext("2d").drawImage(video,0,0,canvas.width,canvas.height);
- canvas.toBlob(blob=>mostrarFotoMoho(blob),"image/jpeg",0.9);
-});
-document.getElementById("chooseMoldPhoto").addEventListener("click",()=>moldPhotoInput.click());
-moldPhotoInput.addEventListener("change",()=>{const file=moldPhotoInput.files&&moldPhotoInput.files[0];if(file)mostrarFotoMoho(file)});
 function interpretarClaseMoho(nombre){
- const n=normalizarNombre(nombre);
- if(n.includes("sin moho")||n.includes("no moho")||n.includes("sin_moho"))return "sin";
- if(n.includes("con moho")||n.includes("moho")||n.includes("mold")||n.includes("fungus"))return "con";
+ const n=normalizarNombre(nombre).replace(/[_-]/g," ");
+ if(n.includes("sin moho")||n.includes("no moho")||n.includes("sin mold")||n.includes("healthy")||n.includes("limpio"))return "sin";
+ if(n.includes("con moho")||n==="moho"||n.includes("mold")||n.includes("fungus"))return "con";
  return null;
 }
-analyzeMoldPhoto.addEventListener("click",async()=>{
- if(!moldPhoto||!moldModel)return;
- analyzeMoldPhoto.disabled=true;moldResult.style.display="block";moldResult.textContent="🔎 Analizando la foto...";
- try{
-  const img=new Image();img.src=moldPhoto.url;await new Promise((resolve,reject)=>{img.onload=resolve;img.onerror=reject});
-  const predictions=await moldModel.predict(img);
-  const ordered=predictions.slice().sort((a,b)=>b.probability-a.probability);
-  const best=ordered[0],kind=best?interpretarClaseMoho(best.className):null;
-  if(!best||!kind||best.probability<0.70){moldResult.textContent="No se puede determinar con esta foto. Prueba con más luz y enfoca la superficie."}
-  else if(kind==="con"){moldResult.textContent="⚠️ Posibles señales visibles de moho. No consumas el alimento."}
-  else{moldResult.textContent="No se aprecia moho en la imagen. Esto no garantiza que el alimento sea seguro."}
- }catch(error){console.error(error);moldResult.textContent="No se pudo analizar la foto. Comprueba el modelo de moho."}
- finally{actualizarBotonesMoho()}
-});
-
-async function analizarAlimento(){
- if(analizando)return;
- if(!model){result.style.display="block";result.textContent="El modelo todavía no está cargado.";return}
- if(!stream||video.readyState<2){result.style.display="block";result.textContent="Activa la cámara y espera a que aparezca la imagen.";return}
- analizando=true;actualizarBotonAnalizar();result.style.display="block";result.textContent="🔎 Analizando...";
- try{
-  const muestras=[];
-  for(let i=0;i<5;i++){
-   if(!stream)throw new Error("La cámara se ha detenido.");
-   muestras.push(await model.predict(video));
-   if(i<4)await new Promise(resolve=>setTimeout(resolve,180));
-  }
-  const acumulado={};
-  muestras.forEach(lista=>lista.forEach(p=>{acumulado[p.className]=(acumulado[p.className]||0)+Number(p.probability||0)}));
-  const promedio=Object.entries(acumulado).map(([className,total])=>({className,probability:total/muestras.length})).sort((a,b)=>b.probability-a.probability);
-  const mejor=promedio[0];if(!mejor)throw new Error("El modelo no devolvió predicciones.");
-  const alimento=alimentoDeClase(mejor.className);
-  if(!alimento||mejor.probability<0.60){
-   result.textContent="❓ No se ha reconocido con suficiente seguridad. Prueba con mejor luz, fondo sencillo y el alimento centrado.";
-   return;
-  }
-  const nombre=alimento.charAt(0).toUpperCase()+alimento.slice(1);
-  result.innerHTML="";
-  const texto=document.createElement("p");texto.textContent=emojis[alimento]+" Alimento reconocido: "+nombre+".";
-  const boton=document.createElement("button");boton.className="primary";boton.textContent="Ver recetas de "+nombre;
-  boton.addEventListener("click",()=>{const destino=[...document.querySelectorAll(".food-title")].find(x=>x.textContent.toLowerCase().includes(alimento));if(destino)destino.scrollIntoView({behavior:"smooth",block:"start"})});
-  result.append(texto,boton);
- }catch(error){console.error("Error al analizar:",error);result.textContent="No se pudo analizar. Comprueba que la cámara sigue activa y que el modelo está cargado."}
- finally{analizando=false;actualizarBotonAnalizar()}
+function guardarFoto(blob){
+ if(photoUrl)URL.revokeObjectURL(photoUrl);
+ photoBlob=blob;photoUrl=URL.createObjectURL(blob);
+ photoPreview.src=photoUrl;photoPreview.style.display="block";photoPlaceholder.style.display="none";
 }
-analyzeButton.addEventListener("click",analizarAlimento);
+capturePhoto.addEventListener("click",async()=>{
+ if(!stream||video.readyState<2||analizando)return;
+ const canvas=document.createElement("canvas");
+ canvas.width=video.videoWidth;canvas.height=video.videoHeight;
+ canvas.getContext("2d").drawImage(video,0,0,canvas.width,canvas.height);
+ canvas.toBlob(async blob=>{
+  if(!blob){modelStatus.textContent="No se pudo capturar la foto. Inténtalo otra vez.";return;}
+  guardarFoto(blob);
+  await analizarFotoCompleta();
+ },"image/jpeg",0.92);
+});
+async function cargarImagenFoto(){
+ const img=new Image();
+ img.src=photoUrl;
+ await new Promise((resolve,reject)=>{img.onload=resolve;img.onerror=reject});
+ return img;
+}
+async function analizarFotoCompleta(){
+ if(!photoBlob||!model){
+  result.style.display="block";
+  result.textContent=!photoBlob?"Primero haz una foto.":"El modelo de alimentos todavía no está cargado.";
+  return;
+ }
+ if(analizando)return;
+ analizando=true;capturePhoto.disabled=true;
+ result.style.display="block";result.textContent="🔎 Analizando alimento...";
+ moldResult.style.display="block";
+ moldResult.textContent=moldModel?"🔎 Revisando señales visibles de moho...":"Modelo de moho pendiente de instalar.";
+ try{
+  const img=await cargarImagenFoto();
+  const predFood=await model.predict(img);
+  const ordenFood=predFood.slice().sort((a,b)=>b.probability-a.probability);
+  const mejor=ordenFood[0];
+  const alimento=mejor?alimentoDeClase(mejor.className):null;
+  if(!alimento||mejor.probability<0.60){
+   result.textContent="❓ No se reconoce el alimento con suficiente seguridad. Prueba con más luz y enfoca un solo alimento.";
+  }else{
+   const nombre=alimento.charAt(0).toUpperCase()+alimento.slice(1);
+   result.innerHTML="";
+   const texto=document.createElement("p");
+   texto.textContent=emojis[alimento]+" Alimento reconocido: "+nombre+".";
+   const boton=document.createElement("button");
+   boton.className="primary";boton.textContent="Ver recetas de "+nombre;
+   boton.addEventListener("click",()=>{
+    const destino=[...document.querySelectorAll(".food-title")].find(x=>x.textContent.toLowerCase().includes(alimento));
+    if(destino)destino.scrollIntoView({behavior:"smooth",block:"start"});
+   });
+   result.append(texto,boton);
+  }
+  if(!moldModel){
+   moldResult.textContent="No se ha podido revisar el moho: falta instalar el segundo modelo en modelo_moho/.";
+  }else{
+   const predMold=await moldModel.predict(img);
+   const ordenMold=predMold.slice().sort((a,b)=>b.probability-a.probability);
+   const mejorMoho=ordenMold[0];
+   const tipo=mejorMoho?interpretarClaseMoho(mejorMoho.className):null;
+   if(!mejorMoho||!tipo||mejorMoho.probability<0.70){
+    moldResult.textContent="No se puede determinar con esta foto. Prueba con más luz y enfoca la superficie.";
+   }else if(tipo==="con"){
+    moldResult.textContent="⚠️ Posibles señales visibles de moho. No consumas el alimento.";
+   }else{
+    moldResult.textContent="No se aprecia moho en la imagen. Esto no garantiza que el alimento sea seguro.";
+   }
+  }
+ }catch(error){
+  console.error("Error al analizar la foto:",error);
+  result.textContent="No se pudo analizar la foto. Comprueba que los dos modelos estén bien instalados.";
+  moldResult.textContent="No se pudo completar la revisión visual.";
+ }finally{
+  analizando=false;capturePhoto.disabled=!stream;
+ }
+}
 
 mostrarRecetas();renderLista();cargarModelo();cargarModeloMoho();
 if("serviceWorker" in navigator){
